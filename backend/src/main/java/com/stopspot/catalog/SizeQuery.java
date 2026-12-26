@@ -57,6 +57,22 @@ public class SizeQuery {
         return List.copyOf(bySlug.values());
     }
 
+    /** 자료가 있는 규격과 그 규격으로 나오는 모델 수. 모델이 많은 순. */
+    public record SizeCount(String size, int models) {}
+
+    public List<SizeCount> sizes() {
+        return jdbc.query(
+                """
+                select g.size, count(distinct a.tire_model_id) as models
+                from kea_grade g
+                join tire_model_alias a on a.source = 'kea' and a.source_key = g.model_key
+                where g.size is not null
+                group by g.size
+                order by models desc, g.size
+                """,
+                (rs, i) -> new SizeCount(rs.getString("size"), rs.getInt("models")));
+    }
+
     private static String getString(java.sql.ResultSet rs, String column) {
         try {
             return rs.getString(column);

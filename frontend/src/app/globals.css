@@ -62,3 +62,17 @@ h2 { font-size: 18px; margin: 40px 0 12px; }
 .site-foot { border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; }
 .site-foot .wrap { padding-top: 20px; padding-bottom: 28px; }
 .site-foot p { margin: 0 0 4px; }
+
+h2 .count { color: var(--muted); font-weight: 400; font-size: 14px; margin-left: 4px; }
+section > .note { margin: 0 0 8px; }
+
+.tire-list { list-style: none; padding: 0; margin: 0; border-top: 1px solid var(--line); }
+.tire-list li {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 16px;
+  padding: 12px 0; border-bottom: 1px solid var(--line);
+}
+.tire-name { min-width: 0; }
+.tire-grade { flex: none; text-align: right; font-variant-numeric: tabular-nums; }
+.tire-grade strong { color: var(--sign); font-size: 17px; }
+.grade-label { color: var(--muted); font-size: 13px; }
+.grade-note { display: block; color: var(--muted); font-size: 12px; }

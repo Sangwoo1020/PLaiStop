@@ -22,6 +22,11 @@ public class SizeController {
         this.sizes = sizes;
     }
 
+    @GetMapping("/api/sizes")
+    public List<SizeQuery.SizeCount> all() {
+        return sizes.sizes();
+    }
+
     /** 규격은 주소용 표기(225-55R17)와 일반 표기 모두 받는다. 자료가 없으면 빈 목록. */
     @GetMapping("/api/sizes/{size}")
     public SizeResponse bySize(@PathVariable String size) {
