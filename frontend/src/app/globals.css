@@ -1,0 +1,64 @@
+:root {
+  --asphalt: #15171a;
+  --asphalt-2: #1f2226;
+  --line: #34383e;
+  --text: #eceae4;
+  --muted: #9a9c9f;
+  --sign: #f2c230;
+  --warn: #e8703a;
+}
+
+* { box-sizing: border-box; }
+
+html { color-scheme: dark; }
+
+body {
+  margin: 0;
+  background: var(--asphalt);
+  color: var(--text);
+  font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+  font-size: 16px;
+  line-height: 1.6;
+  word-break: keep-all;
+}
+
+a { color: inherit; text-underline-offset: 3px; }
+a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid var(--sign); outline-offset: 2px; }
+
+.wrap { max-width: 640px; margin: 0 auto; padding: 0 20px; }
+
+.site-head { border-bottom: 1px solid var(--line); }
+.site-head .wrap { display: flex; align-items: center; justify-content: space-between; height: 52px; }
+.site-name { font-weight: 700; text-decoration: none; letter-spacing: -0.01em; }
+.site-head nav a { color: var(--muted); font-size: 14px; }
+
+main.wrap { padding-top: 40px; padding-bottom: 64px; }
+
+h1 { font-size: 28px; line-height: 1.3; letter-spacing: -0.02em; margin: 0 0 12px; }
+h2 { font-size: 18px; margin: 40px 0 12px; }
+.lead { color: var(--muted); margin: 0 0 28px; }
+
+.size-form { display: flex; gap: 8px; }
+.size-form input {
+  flex: 1; min-width: 0; height: 52px; padding: 0 14px;
+  background: var(--asphalt-2); color: var(--text);
+  border: 1px solid var(--line); border-radius: 4px;
+  font: inherit; font-size: 20px; font-variant-numeric: tabular-nums;
+}
+.size-form button {
+  height: 52px; padding: 0 20px; border: 0; border-radius: 4px;
+  background: var(--sign); color: #15171a; font: inherit; font-weight: 700; cursor: pointer;
+}
+.hint { color: var(--muted); font-size: 14px; margin: 8px 0 0; }
+.error { color: var(--warn); margin: 12px 0 0; }
+
+.size-list { list-style: none; padding: 0; margin: 0; border-top: 1px solid var(--line); }
+.size-list li { border-bottom: 1px solid var(--line); }
+.size-list a { display: block; padding: 12px 0; text-decoration: none; font-variant-numeric: tabular-nums; }
+.size-list a:hover { color: var(--sign); }
+
+.note { color: var(--muted); font-size: 14px; }
+
+.site-foot { border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; }
+.site-foot .wrap { padding-top: 20px; padding-bottom: 28px; }
+.site-foot p { margin: 0 0 4px; }

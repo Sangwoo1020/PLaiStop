@@ -1,0 +1,265 @@
+genrank_rank,genrank_id,genrank_slug,genrank_name,status,model_slug,canonical,season,kea_model_keys,kea_rows,wet_g1,wet_g2,wet_g3,wet_g4,rr_g1,rr_g2,rr_g3,rr_g4
+1,9bfcaaa5-ef5b-4269-8f2e-bd3f1e738300,금호-마제스티-x-솔루스-ta92,금호 마제스티 X 솔루스 TA92,매칭,kumho-majesty-x-solus-ta92,금호 마제스티 X 솔루스 TA92,사계절,MAJESTYXSOLUSTA92|TA92|MAJESTYXSOLUS,65,0,0,65,0,1,22,42,0
+2,0ad810d7-5aad-4871-ad1c-f7be21dde4c3,넥센타이어-로디안-gtx,넥센타이어 로디안 GTX,매칭,nexen-roadian-gtx,넥센 로디안 GTX,사계절,ROADIANGTX,103,0,4,40,59,10,25,64,4
+3,e344fd65-0ac3-4e77-aee8-8a80d566e0ce,hankook-ion-evo-as-2,Hankook iON evo AS,매칭,hankook-ion-evo-as-ih01,한국 iON evo AS,사계절,IONEVOASIH01A,84,0,6,78,0,4,80,0,0
+4,4e2ba5aa-c1bf-4a33-81a6-16fcc135ee55,한국타이어-다이나프로-hpx,한국타이어 다이나프로 HPX,매칭,hankook-dynapro-hpx-ra43,한국 다이나프로 HPX,사계절,DYNAPROHPXRA43,54,0,5,49,0,4,1,49,0
+5,9d3860f4-4c39-4490-874b-edf03348bb09,금호타이어-솔루스-ta21,금호타이어 솔루스 TA21,매칭,kumho-solus-ta21,금호 솔루스 TA21,사계절,SOLUSTA21|TA21,64,0,0,7,57,0,0,40,24
+6,b9b91bbf-33d5-42cd-963f-d4b71323952e,한국타이어-벤투스-air-s,한국타이어 벤투스 AIR S,매칭,hankook-ventus-air-s-h472,한국 벤투스 AIR S,사계절,VENTUSAIRSH472,67,0,1,66,0,0,1,66,0
+7,e96c318e-4751-4f76-a890-504ae766341d,넥센-n-priz-s,넥센 N'Priz S,매칭,nexen-n-priz-s,넥센 엔프리즈 S,사계절,NPRIZS,70,0,7,7,56,5,8,46,11
+8,46facf48-581d-4039-bfa7-ed8e5df54b2b,금호-솔루스-ta51,금호 솔루스 TA51+,매칭,kumho-solus-ta51,금호 솔루스 TA51+,사계절,SOLUSTA51|TA51,81,0,4,65,12,1,24,55,1
+9,1362d1fe-c3d4-4909-b747-c3041b3c5c3f,금호타이어-크루젠-gt-pro,금호타이어 크루젠 GT Pro,매칭,kumho-crugen-gt-pro-hp72,금호 크루젠 GT Pro HP72,사계절,CRUGENGTPROHP72,53,0,0,53,0,2,51,0,0
+10,e1514197-7244-400e-a805-9cee6f2f45be,미쉐린-프라이머시-투어-as,미쉐린 프라이머시 투어 AS,매칭,michelin-primacy-tour-a-s,미쉐린 프라이머시 투어 A/S,사계절,PRIMACYTOURAS,85,0,0,80,5,0,35,44,6
+11,1eb97ae5-75a5-47ec-9b4e-b218c2058bc6,한국타이어-ion-evo-as-suv,한국타이어 iON evo AS SUV,매칭,hankook-ion-evo-as-suv-ih01a,한국 iON evo AS SUV,사계절,IONEVOASSUVIH01A,13,0,11,2,0,5,8,0,0
+12,6551eee3-c1c2-4148-ba45-c9db7eb17e4c,넥센타이어-엔페라-슈프림,넥센타이어 엔페라 슈프림,매칭,nexen-nfera-supreme,넥센 엔페라 슈프림,사계절,NFERASUPREME,137,0,0,88,49,1,27,93,16
+13,c2cb537d-ad2c-4020-9558-9a0b239862af,michelin-crossclimate2-2,Michelin CrossClimate2,매칭,michelin-cross-climate2,미쉐린 크로스클라이밋 2,올웨더,CROSSCLIMATE2,177,0,100,77,0,0,0,100,77
+14,ceb0105c-462b-4712-ac0c-b8f2b92c663d,한국타이어-벤투스-s2-as,한국타이어 벤투스 S2 AS,매칭,hankook-ventus-s2-as-h462,한국 벤투스 S2 AS,사계절,VENTUSS2ASH462,59,0,1,58,0,1,3,42,13
+15,a4df440e-20a2-40f1-ad69-e2ef735c5090,미쉐린-파일럿-스포츠-ev,미쉐린 파일럿 스포츠 EV,매칭,michelin-pilot-sport-ev,미쉐린 파일럿 스포츠 EV,여름,PILOTSPORTEV,109,14,87,8,0,25,56,26,2
+16,3b8cabff-d2d3-471e-91f9-f57cd88130d0,한국타이어,한국타이어,브랜드·시리즈 단위,,,,,0,0,0,0,0,0,0,0,0
+17,55e1f4e2-7164-4115-84bc-c431e281fdb9,금호타이어-크루젠-hp71,금호타이어 크루젠 HP71,매칭,kumho-crugen-hp71,금호 크루젠 HP71,사계절,CRUGENHP71|HP71|GRUGENHP71,104,0,9,91,4,15,20,25,44
+18,502d501c-fce9-4f95-bbbc-cbfa0610459c,한국타이어-키너지-st-as,한국타이어 키너지 ST AS,매칭,hankook-kinergy-st-as-h318,한국 키너지 ST AS,사계절,KINERGYSTASH318,50,0,0,50,0,0,32,18,0
+19,cebf602e-fbbf-461c-8873-4ac953906cab,금호타이어-이노뷔-프리미엄,금호타이어 이노뷔 프리미엄,매칭,kumho-ennov-premium-va91,금호 이노뷔 프리미엄 VA91,사계절,ENNOVPREMIUMVA91,30,0,0,30,0,1,29,0,0
+20,7e2781fb-86a4-4cb6-8473-6442207ff88c,넥센타이어,넥센타이어,브랜드·시리즈 단위,,,,,0,0,0,0,0,0,0,0,0
+21,dfa7296c-20fe-4d05-ad4d-5bbed0e62b54,미쉐린-타이어,미쉐린 타이어,브랜드·시리즈 단위,,,,,0,0,0,0,0,0,0,0,0
+22,7e6adc87-89ee-416f-96d9-ef70fcbf76fe,금호-크루젠-hp51,금호 크루젠 (HP51),매칭,kumho-crugen-hp51,금호 크루젠 HP51,사계절,HP51|CRUGENHP51,33,0,0,0,33,0,0,33,0
+23,53a894f7-8497-40d7-82a9-3b2d1e57a00e,michelin-defender2-2,Michelin Defender2,미매칭(국내 미등록·신모델·표기 불명),,,,,0,0,0,0,0,0,0,0,0
+24,235a2a06-c1f0-40c9-b8ab-686b00e06e61,아이온-ion-시리즈,아이온(iON) 시리즈,브랜드·시리즈 단위,,,,,0,0,0,0,0,0,0,0,0
+25,069bb52a-f477-419d-b475-3ab42647b175,넥센타이어-엔프리즈-ah8,넥센타이어 엔프리즈 AH8,매칭,nexen-npriz-ah8,넥센 엔프리즈 AH8,사계절,NPRIZAH8,80,0,2,42,36,0,7,25,48
+26,6c5a2b78-50a5-4422-b796-ad43222e1f41,콘티넨탈,콘티넨탈,브랜드·시리즈 단위,,,,,0,0,0,0,0,0,0,0,0
+27,a4c575e2-a9c6-41b1-9369-6bc4062a0100,미쉐린-e-프라이머시-e-primacy,미쉐린 e-프라이머시 (e.Primacy),매칭,michelin-e-primacy,미쉐린 e-프라이머시,여름,EPRIMACY,61,0,1,60,0,46,15,0,0
+28,811e9249-8c3f-40db-84ab-e963db5cce3f,한국타이어-ion-flexclimate,한국타이어 iON FlexClimate,미매칭(국내 미등록·신모델·표기 불명),,,,,0,0,0,0,0,0,0,0,0
+29,fce3577f-61dc-4ab3-80e3-b0182816c6a9,한국타이어-ion-evo,한국타이어 iON evo,매칭,hankook-ion-evo-ik01,한국 iON evo,여름,IONEVOIK01|IONEVOIK01A,41,29,12,0,0,20,17,4,0
+30,a775b435-e902-4a9b-a72e-740ec4896277,아이온-아이셉트,아이온 아이셉트,겨울용(등급 파일에 대부분 없음),,,겨울,,0,0,0,0,0,0,0,0,0
+31,eb30b5df-d207-4f13-b463-d3132f82b774,미쉐린-크로스클라이밋-2-suv,미쉐린 크로스클라이밋 2 SUV,매칭,michelin-cross-climate2,미쉐린 크로스클라이밋 2,올웨더,CROSSCLIMATE2,177,0,100,77,0,0,0,100,77
+32,de670ecd-c66b-45c1-be66-42cfbefa34a5,엔페라-슈프림-suv,엔페라 슈프림 SUV,미매칭(국내 미등록·신모델·표기 불명),,,,,0,0,0,0,0,0,0,0,0
+33,cb77dfb5-867f-4b53-b1d7-47a46e548eb0,넥센타이어-엔페라-슈프림-s,넥센타이어 엔페라 슈프림 S,매칭,nexen-nfera-supreme-s,넥센 엔페라 슈프림 S,사계절,NFERASUPREMES,23,0,5,18,0,15,8,0,0
+34,b27152fa-78ed-4ff0-9c65-8136e6381c1d,금호타이어,금호타이어,브랜드·시리즈 단위,,,,,0,0,0,0,0,0,0,0,0
+35,f8aeffbd-3541-427b-b219-b89872e45daa,넥센타이어-엔페라-ru5,넥센타이어 엔페라 RU5,매칭,nexen-nfera-ru5,넥센 엔페라 RU5,사계절,NFERARU5,29,0,1,15,13,0,1,28,0
+36,a23d8ebc-acf9-4bea-87c2-0ed16d2eee9d,금호타이어-솔루스-ta51,금호타이어 솔루스 TA51,매칭,kumho-solus-ta51,금호 솔루스 TA51+,사계절,SOLUSTA51|TA51,81,0,4,65,12,1,24,55,1
+37,04e57d9e-5553-46fb-b814-56d99d96bbce,미쉐린-프라이머시-시리즈,미쉐린 프라이머시 시리즈,브랜드·시리즈 단위,,,,,0,0,0,0,0,0,0,0,0
+38,ed58e466-b54e-4ab1-9e0e-e50b98c1f10f,키너지-ex,키너지 EX,매칭,hankook-kinergy-ex-h308,한국 키너지 EX,사계절,KINERGYEXH308,53,0,1,51,1,0,0,43,10
+39,b224debc-5ef0-4901-a5bc-f7cf2ba92ec5,한국타이어-벤투스-s2-as-x,한국타이어 벤투스 S2 AS X,매칭,hankook-ventus-s2-as-x-rh17,한국 벤투스 S2 AS X,사계절,VENTUSS2ASXRH17,40,0,0,39,1,0,6,34,0
+40,d7f705ff-e418-4a7e-a356-a31edffea75a,금호-마제스티9,금호 마제스티9,매칭,kumho-majesty9-solus-ta91,금호 마제스티9 솔루스 TA91,사계절,TA91|MAJESTY9TA91|MAJESTY9SOLUSTA91,74,0,2,65,7,0,14,27,33
+41,66f595e2-3295-4f88-9629-a1e6214b6f30,콘티넨탈-크로스콘택트-rx-sil,콘티넨탈 크로스콘택트 RX SIL,매칭,continental-crosscontact-rx,콘티넨탈 크로스콘택트 RX,사계절,CROSSCONTACTRX,39,0,13,25,1,14,20,5,0
+42,be156acb-f489-42cd-bbbd-2a23177d6507,한국타이어-웨더플렉스-gt,한국타이어 웨더플렉스 GT,미매칭(국내 미등록·신모델·표기 불명),,,,,0,0,0,0,0,0,0,0,0
+43,d6bd48d9-01c2-4840-a440-cd9e1b5be4d6,michelin-crossclimate-3-2,Michelin CrossClimate 3,미매칭(국내 미등록·신모델·표기 불명),,,,,0,0,0,0,0,0,0,0,0
+44,ee750598-b0e7-4894-91e9-e978cef74914,한국타이어-라우펜-laufenn,한국타이어 라우펜 (Laufenn),브랜드·시리즈 단위,,,,,0,0,0,0,0,0,0,0,0
+45,510569b5-6646-44bb-bb97-61eab97eb67d,금호,금호,브랜드·시리즈 단위,,,,,0,0,0,0,0,0,0,0,0
+46,34e52806-8202-4b79-b798-4a0e5b0585aa,미쉐린-프라이머시-5,미쉐린 프라이머시 5,매칭,michelin-primacy-5,미쉐린 프라이머시 5,여름,PRIMACY5,84,0,84,0,0,0,61,23,0
+47,fda7e01f-e2e3-4bd6-a944-f892368b89bc,마제스티9-솔루스-ta91,마제스티9 솔루스 TA91,매칭,kumho-majesty9-solus-ta91,금호 마제스티9 솔루스 TA91,사계절,TA91|MAJESTY9TA91|MAJESTY9SOLUSTA91,74,0,2,65,7,0,14,27,33
+48,8d5a850e-ea92-4710-b862-085e5516ca13,한국-벤투스-s2-as,한국 벤투스 S2 AS,매칭,hankook-ventus-s2-as-h462,한국 벤투스 S2 AS,사계절,VENTUSS2ASH462,59,0,1,58,0,1,3,42,13
+49,a9089aa2-0739-4354-ab42-94dc8005fdc3,한국-다이나프로-hp3,한국 다이나프로 HP3,매칭,hankook-dynapro-hp3-ra55,한국 다이나프로 HP3,사계절,DYNAPROHP3RA55,65,0,0,0,65,0,0,61,4
+50,0a4d65a3-e9c5-471e-b7d1-3ce3b6d9868e,브리지스톤-투란자-quiettrack,브리지스톤 투란자 QuietTrack,매칭,bridgestone-turanza-quiettrack,브리지스톤 투란자 콰이어트트랙,사계절,TURANZAQUIETTRACK,19,0,0,0,19,0,0,0,19
+51,7af8ea95-e25c-44e6-b759-8ae897f5c72f,한국타이어-벤투스-s1-as-t0,한국타이어 벤투스 S1 AS T0,매칭,hankook-ventus-s1-as-h125,한국 벤투스 S1 AS,사계절,VENTUSS1ASH125,5,0,3,2,0,2,2,1,0
+52,2cbe23ab-df62-4323-93ce-a820585ed822,금호-크루젠-프리미엄-kl33,금호 크루젠 프리미엄 KL33,매칭,kumho-crugen-kl33,금호 크루젠 프리미엄 KL33,사계절,CRUGENKL33|CRUGENPREMIUMKL33|GRUGENKL33|KL33,97,0,12,57,28,0,6,26,65
+53,a14a6006-29d1-484f-a8b9-4fbeae6c5020,타이어픽,타이어픽,판매점·서비스,,,,,0,0,0,0,0,0,0,0,0
+54,34337efd-a399-48f3-ac9a-e17c95dc7e85,윈터-아이셉트,윈터 아이셉트,겨울용(등급 파일에 대부분 없음),,,겨울,,0,0,0,0,0,0,0,0,0
+55,a2824fae-d9c2-41e4-b685-7ac7e2e2d192,미쉐린-프라이머시-as,미쉐린 프라이머시 AS,미매칭(국내 미등록·신모델·표기 불명),,,,,0,0,0,0,0,0,0,0,0
+56,0fae072b-dca6-45f8-95b8-2a185260ca53,pirelli-cinturato-all-season-sf3-2,Pirelli Cinturato All Season SF3,미매칭(국내 미등록·신모델·표기 불명),,,,,0,0,0,0,0,0,0,0,0
+57,7bfae9dc-2a41-4156-a168-c6ad7c195327,넥센타이어-엔블루포시즌2,넥센타이어 엔블루포시즌2,미매칭(국내 미등록·신모델·표기 불명),,,,,0,0,0,0,0,0,0,0,0
+58,ba8d081f-5416-4f80-be75-6d7e672d81ca,금호타이어-ennov-이노뷔,금호타이어 EnnoV (이노뷔),미매칭(국내 미등록·신모델·표기 불명),,,,,0,0,0,0,0,0,0,0,0
+59,b4d3f8c3-e0a4-4060-852d-70bae7431a4e,콘티넨탈-익스트림-콘택트-dws06-플러스,콘티넨탈 익스트림 콘택트 DWS06 플러스,매칭,continental-extremecontact-dws06-plus,콘티넨탈 익스트림콘택트 DWS06 플러스,사계절,EXTREMECONTACTDWS06PLUS,74,0,74,0,0,0,0,0,74
+60,c689bd95-f82c-42a7-bc15-e1096deaf6bd,미쉐린-프라이머시-suv-2,미쉐린 프라이머시 SUV,매칭,michelin-primacy-suv,미쉐린 프라이머시 SUV,여름,PRIMACYSUV,70,0,47,11,12,0,1,22,47
+61,49a869d2-429e-4fcc-8a75-59488cc031da,금호-solus-4s-ha32-suv,금호 Solus 4S HA32 SUV,미매칭(국내 미등록·신모델·표기 불명),,,,,0,0,0,0,0,0,0,0,0
+62,e4e60984-0e5a-4fde-ab1c-b088061f3699,nokian-hakkapeliitta-r5-2,Nokian Hakkapeliitta R5,겨울용(등급 파일에 대부분 없음),,,겨울,,0,0,0,0,0,0,0,0,0
+63,7d7771ff-5660-4210-9cfc-ed1bf5d2e762,금호타이어-크루젠-hp71-ev,금호타이어 크루젠 HP71 EV,매칭,kumho-crugen-ev-hp71,금호 크루젠 HP71 EV,사계절,CRUGENEVHP71|CRUGENEVHP71SUV|CRUGENHP71EV,14,0,3,11,0,10,4,0,0
+64,d650e354-2e35-4b02-a2f0-368059e84485,콘티넨탈-올시즌콘택트-2,콘티넨탈 올시즌콘택트 2,미매칭(국내 미등록·신모델·표기 불명),,,,,0,0,0,0,0,0,0,0,0
+65,577a3879-0f54-4a93-8f8b-c6105f306a72,콘티넨탈-ecocontact-6,콘티넨탈 EcoContact 6,매칭,continental-eco-contact-6,콘티넨탈 에코콘택트 6,여름,ECOCONTACT6,84,27,57,0,0,54,30,0,0
+66,18ddee90-9619-4583-b88f-53c09085ce5c,hankook-kinergy-xp-2,Hankook Kinergy XP,매칭,hankook-kinergy-xp-h446,한국 키너지 XP,사계절,KINERGYXPH446,4,0,3,1,0,1,3,0,0
+67,0edcb85c-95d4-4cd1-99c7-f96be0711549,금호-이노뷔-슈퍼마일-vx51,금호 이노뷔 슈퍼마일 VX51,매칭,kumho-ennov-supermile-vx51,금호 이노뷔 슈퍼마일 VX51,사계절,ENNOVSUPERMILEVX51,3,0,0,3,0,0,3,0,0
+68,e600f4f7-c059-48ec-aff1-a7def1992c57,미쉐린-x-ice-snow,미쉐린 X-Ice Snow,겨울용(등급 파일에 대부분 없음),,,겨울,,0,0,0,0,0,0,0,0,0
+69,2e6498b3-3651-4c6e-bdd3-d9b584b18b85,goodyear-vector-all-season-4,Goodyear Vector All Season 4,미매칭(국내 미등록·신모델·표기 불명),,,,,0,0,0,0,0,0,0,0,0
+70,cb9ab893-ca41-48b8-a9c5-c5b3e04cc345,넥센-엔페라-au7,넥센 엔페라 AU7,매칭,nexen-n-fera-au7,넥센 엔페라 AU7,사계절,NFERAAU7,99,0,3,76,20,1,10,20,68
+71,633239d3-7eca-4a11-8da6-30508fac9188,마제스티9-solus-ta91-ev,마제스티9 SOLUS TA91 EV,매칭,kumho-majesty9-ev-solus-ta91,금호 마제스티9 솔루스 TA91 EV,사계절,MAJESTY9EVSOLUSTA91|MAJESTY9SOLUSEVTA91,6,0,0,5,1,4,1,1,0
+72,f5b09d97-5fdb-4827-b095-a542e8d121d5,한국타이어-ion-st-as,한국타이어 iON ST AS,매칭,hankook-ion-st-as-ih71,한국 iON ST AS,사계절,IONSTASIH71|IONSTASIH61|IONSTASIH61A,9,0,0,9,0,0,2,7,0
+73,c4c800af-235f-4c79-830d-63a0b51900c9,michelin-pilot-alpin-5,MICHELIN Pilot Alpin 5,겨울용(등급 파일에 대부분 없음),,,겨울,,0,0,0,0,0,0,0,0,0
+74,c2528d76-26c7-4892-9d76-fb702567f0b6,한국타이어-다이나프로-hp2,한국타이어 다이나프로 HP2,매칭,hankook-dynapro-hp2-ra33,한국 다이나프로 HP2,사계절,DYNAPROHP2RA33,91,0,3,39,49,2,10,32,47
+75,008cdff2-61af-47c0-a468-78c8f62d4ed1,한국타이어-i-cept-evo3,한국타이어 i*cept evo3,겨울용(등급 파일에 대부분 없음),,,겨울,,0,0,0,0,0,0,0,0,0
+76,691dcba9-c6a9-430b-89af-55714f617e97,michelin-pilot-sport-4s-2,Michelin Pilot Sport 4S,매칭,michelin-pilot-sport-4-s,미쉐린 파일럿 스포츠 4S,여름,PILOTSPORT4S|MICHELINPILOTSPORT4S,365,120,134,100,11,0,0,0,365
+77,1bc12b95-404a-4a27-a4d0-9872afa49c8d,윈터-아이셉트-rs3,윈터 아이셉트 RS3,겨울용(등급 파일에 대부분 없음),,,겨울,,0,0,0,0,0,0,0,0,0
+78,86872536-7b0b-407c-9dad-c48521de06de,파일럿-스포츠-5-pilot-sport-5,파일럿 스포츠 5 (Pilot Sport 5),매칭,michelin-pilot-sport-5,미쉐린 파일럿 스포츠 5,여름,PILOTSPORT5,71,56,15,0,0,0,0,56,15
+79,adacf9b7-95c9-4776-be05-8f6e42e2dd87,엔페라-au7-ev,엔페라 AU7 EV,매칭,nexen-nfera-au7-ev,넥센 엔페라 AU7 EV,사계절,NFERAAU7EV,3,0,0,3,0,3,0,0,0
+80,f8be9f88-6a7b-4dea-9319-45c0b667c1d3,벤투스-s2-as,벤투스 S2 AS,매칭,hankook-ventus-s2-as-h462,한국 벤투스 S2 AS,사계절,VENTUSS2ASH462,59,0,1,58,0,1,3,42,13
+81,9f298dc1-dfc7-4344-8d0d-2ef4d5cf2d50,한국타이어-다이나프로hp3,한국타이어 다이나프로HP3,매칭,hankook-dynapro-hp3-ra55,한국 다이나프로 HP3,사계절,DYNAPROHP3RA55,65,0,0,0,65,0,0,61,4
+82,6a613e2c-41e9-4377-8399-3fa2804f7089,공임나라,공임나라,판매점·서비스,,,,,0,0,0,0,0,0,0,0,0
+83,fb32f9c8-7040-41ac-9179-93ba4e66c4b2,넥센타이어-로디안-gtx-ev,넥센타이어 로디안 GTX EV,매칭,nexen-roadian-gtx-ev,넥센 로디안 GTX EV,사계절,ROADIANGTXEV,3,0,0,3,0,2,1,0,0
+84,394b9661-f4ac-41a6-9510-2e5e70c8a3d9,브리지스톤,브리지스톤,브랜드·시리즈 단위,,,,,0,0,0,0,0,0,0,0,0
+85,bd1c8afa-076b-4d58-ba11-fd8eeb817565,콘티넨탈-컴포트콘택트-cc7,콘티넨탈 - 컴포트콘택트 CC7,매칭,continental-comfortcontact-cc7,콘티넨탈 컴포트콘택트 CC7,여름,COMFORTCONTACTCC7,18,0,0,18,0,0,0,0,18
+86,eb0bfc3e-d90b-4fa8-bc70-4a07059ad8a0,pirelli-2,Pirelli,브랜드·시리즈 단위,,,,,0,0,0,0,0,0,0,0,0
+87,55d2ddb6-8848-42ae-9ce6-53bbfdbe12d6,넥센타이어-슈프림-suv,넥센타이어 슈프림 SUV,미매칭(국내 미등록·신모델·표기 불명),,,,,0,0,0,0,0,0,0,0,0
+88,12efb966-5b61-4a01-b204-0564df6b9223,continental-truecontact-tour,Continental TrueContact Tour,미매칭(국내 미등록·신모델·표기 불명),,,,,0,0,0,0,0,0,0,0,0
+89,7609c05a-553d-49f2-bfd8-5e183f63d573,콘티넨탈-crosscontact-lx25,콘티넨탈 CrossContact LX25,미매칭(국내 미등록·신모델·표기 불명),,,,,0,0,0,0,0,0,0,0,0
+90,0713a162-b97d-4862-8f49-b5ebd4201e00,continental-extremecontact-sport-02-2,Continental ExtremeContact Sport 02,미매칭(국내 미등록·신모델·표기 불명),,,,,0,0,0,0,0,0,0,0,0
+91,d54dbcf1-9c08-47bb-8da3-8276ffa3c5ba,금호-윈터-크래프트,금호 윈터 크래프트,겨울용(등급 파일에 대부분 없음),,,겨울,,0,0,0,0,0,0,0,0,0
+92,0a0dfcd1-9709-4b98-b897-4bb5d60db813,미쉐린-cc3-스포츠,미쉐린 CC3 스포츠,미매칭(국내 미등록·신모델·표기 불명),,,,,0,0,0,0,0,0,0,0,0
+93,db9a5824-03be-4554-bb54-0533f10a8f10,한국타이어-라우펜-s-fit-as,한국타이어 라우펜 S FIT AS,매칭,laufenn-s-fit-as-lh01,라우펜 S FIT AS,사계절,SFITASLH01,47,0,0,47,0,0,0,0,47
+94,9aefaafc-8743-4192-8ac2-7de96f9d7e03,michelin-pilot-sport-s-5,Michelin Pilot Sport S 5,매칭,michelin-pilot-sport-s-5,미쉐린 파일럿 스포츠 S 5,여름,PILOTSPORTS5,24,0,22,2,0,0,0,15,9
+95,842e6bb7-74ce-4fb7-8f0e-ebbf561a72ab,아이온-에보,아이온 에보,매칭,hankook-ion-evo-ik01,한국 iON evo,여름,IONEVOIK01|IONEVOIK01A,41,29,12,0,0,20,17,4,0
+96,52add35a-beaf-4189-96ae-acc960a3be8d,hankook-winter-i-cept-evo4,Hankook Winter i*cept evo4,겨울용(등급 파일에 대부분 없음),,,겨울,,0,0,0,0,0,0,0,0,0
+97,ac154593-0709-43f2-8213-7ee1ff20c8b5,ventus-evo,Ventus evo,매칭,hankook-ventus-evo-k137,한국 벤투스 evo,여름,VENTUSEVOK137,153,152,1,0,0,9,12,132,0
+98,bee4cfff-c584-4c8a-a994-38bbe2c99e47,michelin-defender-ltx-m-s2-2,Michelin Defender LTX M/S2,미매칭(국내 미등록·신모델·표기 불명),,,,,0,0,0,0,0,0,0,0,0
+99,f3034af5-56c1-425f-aa4f-3d71e70642ff,미쉐린-파일럿-스포츠-올시즌-4,미쉐린 파일럿 스포츠 올시즌 4,매칭,michelin-pilot-sport-all-season-4,미쉐린 파일럿 스포츠 올시즌 4,사계절,PILOTSPORTALLSEASON4,154,0,0,154,0,0,19,0,135
+100,b66e5d75-0742-4471-b259-23bfce5ebada,금호-엑스타-스포츠-ps72,금호 엑스타 스포츠 PS72,매칭,kumho-ecsta-sport-s-ps72,금호 엑스타 스포츠 PS72,여름,ECSTASPORTPS72|ECSTASPORTSPS72|ECSTASPROTPS72|ECSTAPS72,107,103,4,0,0,8,4,72,23
+101,1979e2da-6f6b-4ba8-9db2-656850725e11,솔루스-ta31,솔루스 TA31,매칭,kumho-solus-ta31,금호 솔루스 TA31,사계절,SOLUSTA31|SOLUSTA31TA31|TA31,129,0,7,90,32,4,21,67,37
+102,1ae99883-1e97-4f83-9e80-5bf5c8f5d228,premiumcontact-7,PremiumContact 7,미매칭(국내 미등록·신모델·표기 불명),,,,,0,0,0,0,0,0,0,0,0
+103,25e40579-e31c-443f-98ff-928101f231a6,노키안-hakkapeliitta-r5-ev,노키안 Hakkapeliitta R5 EV,겨울용(등급 파일에 대부분 없음),,,겨울,,0,0,0,0,0,0,0,0,0
+104,a2328736-ad5d-4f1f-bd64-53cb3de2023b,싸일룬-erange-ev-touring,싸일룬 ERange EV Touring,미매칭(국내 미등록·신모델·표기 불명),,,,,0,0,0,0,0,0,0,0,0
+105,f2e580ef-cf02-43ce-b03e-cf81d8a9d4e7,미쉐린-crossclimate-3-sport,미쉐린 CrossClimate 3 Sport,미매칭(국내 미등록·신모델·표기 불명),,,,,0,0,0,0,0,0,0,0,0
+106,fba1d1ad-a706-4a0c-988d-1e2ddd6a5e9b,blizzak-dm-v2,Blizzak DM-V2,겨울용(등급 파일에 대부분 없음),,,겨울,,0,0,0,0,0,0,0,0,0
+107,f532cbbe-212a-4bfc-a759-e93860fae9ae,콘티넨탈-프로-콘택트-tx,콘티넨탈 프로 콘택트 TX,매칭,continental-procontact-tx,콘티넨탈 프로콘택트 TX,사계절,PROCONTACTTX,38,0,10,27,1,0,9,3,26
+108,033904eb-ffbf-4dc0-8dd3-a78c82290016,falken-wildpeak-a-t4w-2,Falken Wildpeak A/T4W,미매칭(국내 미등록·신모델·표기 불명),,,,,0,0,0,0,0,0,0,0,0
+109,97bd58a3-a241-4346-b08c-54bce8911a55,bfgoodrich-ko2,BFGoodrich KO2,미매칭(국내 미등록·신모델·표기 불명),,,,,0,0,0,0,0,0,0,0,0
+110,5a599266-2d91-4137-bc77-aa8cae625aee,한국타이어-윈터-아이셉트-시리즈,한국타이어 윈터 아이셉트 시리즈,브랜드·시리즈 단위,,,,,0,0,0,0,0,0,0,0,0
+111,2d4670f3-70f3-40df-8689-f856fe0abd64,윈가드-스포츠2,윈가드 스포츠2,겨울용(등급 파일에 대부분 없음),,,겨울,,0,0,0,0,0,0,0,0,0
+112,46645d43-e29b-424d-8ce7-a5e7fce83bef,금호-마제스티x,금호 마제스티X,매칭,kumho-majesty-x-solus-ta92,금호 마제스티 X 솔루스 TA92,사계절,MAJESTYXSOLUSTA92|TA92|MAJESTYXSOLUS,65,0,0,65,0,1,22,42,0
+113,b8a1b354-7597-4ef0-86e6-72b25342b1da,금호타이어-이노뷔-윈터,금호타이어 이노뷔 윈터,겨울용(등급 파일에 대부분 없음),,,겨울,,0,0,0,0,0,0,0,0,0
+114,c17a6acd-e0fe-4789-92b3-5ffa2b73e5a2,사일룬-아트레조-티콘,사일룬 아트레조 티콘,매칭,sailun-atrezzo-tcon,사일룬 아트레조 티콘,사계절,ATREZZOTCON,50,0,0,49,1,0,0,0,50
+115,2f814bd8-cc7e-494d-9dc0-a4ca6dcc5244,michelin-pilot-sport-4-suv,Michelin Pilot Sport 4 SUV,매칭,michelin-pilot-sport-4-suv,미쉐린 파일럿 스포츠 4 SUV,여름,PILOTSPORT4SUV,141,101,1,39,0,0,0,39,102
+116,0dc1ad27-5cec-4b0e-9123-06bf00b10bcf,미쉐린-프라이머시-4,미쉐린 프라이머시 4+,미매칭(국내 미등록·신모델·표기 불명),,,,,0,0,0,0,0,0,0,0,0
+117,126faa6c-9f55-4f67-ad44-f97eadd638e2,콘티넨탈-vikingcontact-7,콘티넨탈 VikingContact 7,겨울용(등급 파일에 대부분 없음),,,겨울,,0,0,0,0,0,0,0,0,0
+118,859c7486-31ad-4da7-9764-6bf9d69a7f08,굿이어-어슈어런스-피네스,굿이어 어슈어런스 피네스,매칭,goodyear-assurance-finesse,굿이어 어슈어런스 피네스,사계절,ASSURANCEFINESSE,12,0,0,3,9,1,10,1,0
+119,9461f4a3-1628-4e0e-8530-08356b91076c,n-fera-supreme-ev-root,N’FERA Supreme EV Root,미매칭(국내 미등록·신모델·표기 불명),,,,,0,0,0,0,0,0,0,0,0
+120,f4bae264-0d0c-4fe0-97e6-c3126abfe8f6,미쉐린-프라이머시-5-suv,미쉐린 프라이머시 5 SUV,미매칭(국내 미등록·신모델·표기 불명),,,,,0,0,0,0,0,0,0,0,0
+121,d609fbbb-73b5-4495-a539-ccd7e6e15be4,금호-윈터크래프트-wp72,금호 윈터크래프트 WP72,겨울용(등급 파일에 대부분 없음),,,겨울,,0,0,0,0,0,0,0,0,0
+122,6d946bf9-451a-4ec1-aaf5-393bfd745d40,벤투스-에어-s,벤투스 에어 S,매칭,hankook-ventus-air-s-h472,한국 벤투스 AIR S,사계절,VENTUSAIRSH472,67,0,1,66,0,0,1,66,0
+123,613ad014-1727-4973-89a0-4b7dae6aede3,미쉐린-파일럿-스포츠-4-suv,미쉐린 파일럿 스포츠 4 SUV,매칭,michelin-pilot-sport-4-suv,미쉐린 파일럿 스포츠 4 SUV,여름,PILOTSPORT4SUV,141,101,1,39,0,0,0,39,102
+124,c5c890c6-ef19-4c50-8fe4-b0050e83c8df,콘티넨탈-크로스컨택트-lx-스포츠,콘티넨탈 크로스컨택트 LX 스포츠,매칭,continental-cross-contact-lx-sport,콘티넨탈 크로스콘택트 LX 스포츠,사계절,CROSSCONTACTLXSPORT|CONTICROSSCONTACTLXSPORT,94,0,1,85,8,2,16,24,52
+125,6289bf7c-b9e5-4a26-9d6c-3d49aeb6407d,그린트랙-슈퍼레인지-x,그린트랙 슈퍼레인지 X,미매칭(국내 미등록·신모델·표기 불명),,,,,0,0,0,0,0,0,0,0,0
+126,ec980be3-6bbc-4cb0-81a1-a04a7160acec,콘티넨탈-procontact-rx,콘티넨탈 ProContact RX,매칭,continental-procontact-rx,콘티넨탈 프로콘택트 RX,사계절,PROCONTACTRX,33,0,10,23,0,0,18,15,0
+127,cf4517b8-76ac-45d4-8ae7-f95610d826eb,미쉐린-primacy-5-energy,미쉐린 Primacy 5 energy,매칭,michelin-primacy-5-energy,미쉐린 프라이머시 5 에너지,여름,PRIMACY5ENERGY,91,0,0,91,0,17,74,0,0
+128,f6ad0cff-7416-441e-8086-e3d39be01bbb,넥센-n-fera-sport-ev,넥센 N'FERA Sport EV,미매칭(국내 미등록·신모델·표기 불명),,,,,0,0,0,0,0,0,0,0,0
+129,9d3e782c-8c84-4f55-948f-235955ad802d,엔페라-au5,엔페라 AU5,매칭,nexen-nfera-au5,넥센 엔페라 AU5,사계절,NFERAAU5,46,0,0,44,2,0,0,46,0
+130,5eb01e4d-f6ca-4b9e-b5ee-f94ae3ce2aa4,금호타이어-솔루스-어드밴스-ta51,금호타이어 솔루스 어드밴스 TA51+,매칭,kumho-solus-ta51,금호 솔루스 TA51+,사계절,SOLUSTA51|TA51,81,0,4,65,12,1,24,55,1
+131,fe96f76d-b139-4f07-a3d3-bd5453ed1327,금호-솔루스-시리즈,금호 솔루스 시리즈,브랜드·시리즈 단위,,,,,0,0,0,0,0,0,0,0,0
+132,0e52de27-304c-4add-8725-2fd5495e7605,미쉐린-프라이머시-suv,미쉐린 프라이머시 SUV+,미매칭(국내 미등록·신모델·표기 불명),,,,,0,0,0,0,0,0,0,0,0
+133,27e72e7e-a668-4af9-acae-7a7e05dd6b98,윈가드-아이스-3,윈가드 아이스 3,겨울용(등급 파일에 대부분 없음),,,겨울,,0,0,0,0,0,0,0,0,0
+134,6ca73521-5493-4f59-ad94-d4315c2f4b6d,브리지스톤-블리작-6,브리지스톤 블리작 6,겨울용(등급 파일에 대부분 없음),,,겨울,,0,0,0,0,0,0,0,0,0
+135,adf88741-a6dd-4fbf-91f4-2c1088dfd9a3,미쉐린-파일럿-스포츠-5-michelin-pilot-sport-5,미쉐린 파일럿 스포츠 5 (Michelin Pilot Sport 5),매칭,michelin-pilot-sport-5,미쉐린 파일럿 스포츠 5,여름,PILOTSPORT5,71,56,15,0,0,0,0,56,15
+136,53276759-9ea7-4948-8af1-ebcc736a5b44,파이어스톤-데스티네이션-le3,파이어스톤 데스티네이션 LE3,매칭,firestone-destination-le3,파이어스톤 데스티네이션 LE3,사계절,DESTINATIONLE3,12,0,0,0,12,0,0,0,12
+137,e60349a6-8f0b-466f-84a7-a239dddcf3d8,미쉐린-x-아이스,미쉐린 X-아이스,겨울용(등급 파일에 대부분 없음),,,겨울,,0,0,0,0,0,0,0,0,0
+138,bbf099db-5f4a-4791-b6e8-36bcf9987cfc,미쉐린-알핀-6,미쉐린 알핀 6,겨울용(등급 파일에 대부분 없음),,,겨울,,0,0,0,0,0,0,0,0,0
+139,c51e7cf8-a189-4adf-96ac-c3fe6562ffc3,한국타이어-다이나프로-시리즈,한국타이어 다이나프로 시리즈,브랜드·시리즈 단위,,,,,0,0,0,0,0,0,0,0,0
+140,4756c060-9e15-4d26-b509-2798f50a06d1,넥센-윈가드-시리즈,넥센 윈가드 시리즈,브랜드·시리즈 단위,,,,,0,0,0,0,0,0,0,0,0
+141,a35f027a-1501-47e6-836b-7aeabf7e4c49,금호타이어-ennov-프리미엄-va91,금호타이어 EnnoV 프리미엄 VA91,매칭,kumho-ennov-premium-va91,금호 이노뷔 프리미엄 VA91,사계절,ENNOVPREMIUMVA91,30,0,0,30,0,1,29,0,0
+142,9ff2e883-e21c-490e-bc64-ba6bb0da24ea,primacy,Primacy,브랜드·시리즈 단위,,,,,0,0,0,0,0,0,0,0,0
+143,835d0166-6d84-4545-80d2-ca4d609b0233,한국타이어-다이나프로-hpx-ra44,한국타이어 다이나프로 HPX RA44,매칭,hankook-dynapro-hpx-ra43,한국 다이나프로 HPX,사계절,DYNAPROHPXRA43,54,0,5,49,0,4,1,49,0
+144,a4511bb2-e165-4fdf-b9bd-dda7d886e550,미쉐린-래티튜드-스포츠-3,미쉐린 래티튜드 스포츠 3,매칭,michelin-latitude-sport-3,미쉐린 래티튜드 스포츠 3,여름,LATITUDESPORT3,65,2,63,0,0,0,3,62,0
+145,b8c94a17-f023-47bf-94f2-6b7e9fe733b0,윈터-아이셉트-에보3-x,윈터 아이셉트 에보3 X,겨울용(등급 파일에 대부분 없음),,,겨울,,0,0,0,0,0,0,0,0,0
+146,bd598f1c-98cd-4cdd-955e-f0bd3e622671,pirelli-p7-as-plus-3,Pirelli P7 AS Plus 3,미매칭(국내 미등록·신모델·표기 불명),,,,,0,0,0,0,0,0,0,0,0
+147,40b1381e-21ff-4316-85b0-0483e3b63c3b,넥센타이어-엔프리즈-ah5,넥센타이어 엔프리즈 AH5,매칭,nexen-npriz-ah5,넥센 엔프리즈 AH5,사계절,NPRIZAH5,87,0,0,8,79,0,0,20,67
+148,8fe8eb8f-279c-441d-adaf-01ef98b57d81,넥센-엔페라-프리머스-as-t1,넥센 엔페라 프리머스 AS T1,매칭,nexen-nfera-primus-as-t1,넥센 엔페라 프리머스 AS T1,사계절,NFERAPRIMUSAST1,56,0,0,15,41,0,0,1,55
+149,2a2bdf0d-ce53-4b9a-a2b6-159f8afc8720,bridgestone-dueler-alenza-ultra,Bridgestone Dueler Alenza Ultra,미매칭(국내 미등록·신모델·표기 불명),,,,,0,0,0,0,0,0,0,0,0
+150,6690051f-6712-413f-8370-a0c263f87cb5,피렐리-scorpion-weatheractive,피렐리 Scorpion WeatherActive,미매칭(국내 미등록·신모델·표기 불명),,,,,0,0,0,0,0,0,0,0,0
+151,bbf7cb49-a04e-4324-bf72-7476e7dea6de,continental-truecontact-tour-54-2,Continental TrueContact Tour 54,미매칭(국내 미등록·신모델·표기 불명),,,,,0,0,0,0,0,0,0,0,0
+152,564b2fb5-984f-4687-a1fd-0d82a78c7ae9,넥센-n-fera-ru5,넥센 N'fera RU5,매칭,nexen-nfera-ru5,넥센 엔페라 RU5,사계절,NFERARU5,29,0,1,15,13,0,1,28,0
+153,1355c684-fffc-4baa-bf04-31a9ffd3993e,미쉐린-크로스-클라이밋-3-스포츠,미쉐린 크로스 클라이밋 3 스포츠,미매칭(국내 미등록·신모델·표기 불명),,,,,0,0,0,0,0,0,0,0,0
+154,3f063d3b-edf1-426b-88cc-1f2dea848d15,미쉐린-cc3-올웨더-타이어,미쉐린 CC3 올웨더 타이어,미매칭(국내 미등록·신모델·표기 불명),,,,,0,0,0,0,0,0,0,0,0
+155,64858b0f-312a-4108-8601-aa4dcacbde97,goodyear-assurance-comfortdrive-2,Goodyear Assurance ComfortDrive,미매칭(국내 미등록·신모델·표기 불명),,,,,0,0,0,0,0,0,0,0,0
+156,859b5c5e-176a-4e12-b4b9-efbff9d84925,goodyear-electricdrive-gt,Goodyear ElectricDrive GT,미매칭(국내 미등록·신모델·표기 불명),,,,,0,0,0,0,0,0,0,0,0
+157,bf987098-ffb8-4c1e-87d4-f57a9739313d,금호-crugen-premium-kl33,금호 Crugen Premium KL33,매칭,kumho-crugen-kl33,금호 크루젠 프리미엄 KL33,사계절,CRUGENKL33|CRUGENPREMIUMKL33|GRUGENKL33|KL33,97,0,12,57,28,0,6,26,65
+158,e928d286-31f9-41a7-8174-1d4888b2e6d8,cooper-endeavor-plus-2,Cooper Endeavor Plus,미매칭(국내 미등록·신모델·표기 불명),,,,,0,0,0,0,0,0,0,0,0
+159,785a3892-1b8b-4991-8ce9-f9f28a5e92e2,넥센-엔블루-포시즌2,넥센 엔블루 포시즌2,미매칭(국내 미등록·신모델·표기 불명),,,,,0,0,0,0,0,0,0,0,0
+160,d2509e9a-5a95-4cd6-b142-abfa25ef6103,한국타이어-ion-st-as-suv,한국타이어 iON ST AS SUV,매칭,hankook-ion-st-as-suv-ih71a,한국 iON ST AS SUV,사계절,IONSTASSUVIH71A,4,0,0,4,0,0,4,0,0
+161,a71f1076-7976-4972-b7e9-6ff14959798e,금호타이어-wintercraft-시리즈,금호타이어 Wintercraft 시리즈,브랜드·시리즈 단위,,,,,0,0,0,0,0,0,0,0,0
+162,ac93b6f1-7c90-4fb0-b2a1-28394679b547,assurance-weatherready2,Assurance WeatherReady2,미매칭(국내 미등록·신모델·표기 불명),,,,,0,0,0,0,0,0,0,0,0
+163,be66ae3f-107c-4b03-911f-2145e35461c1,금호타이어-마제스티-9-solus-ta91-suv,금호타이어 마제스티 9 SOLUS TA91 SUV,매칭,kumho-majesty9-solus-ta91,금호 마제스티9 솔루스 TA91,사계절,TA91|MAJESTY9TA91|MAJESTY9SOLUSTA91,74,0,2,65,7,0,14,27,33
+164,e4a8d6ba-4377-4e20-835a-65715d0b879c,넥센-엔프리즈-n-priz-시리즈,넥센 엔프리즈(N'Priz) 시리즈,브랜드·시리즈 단위,,,,,0,0,0,0,0,0,0,0,0
+165,ed284a17-41e8-4f38-973a-9973cb0a23a4,미쉐린-pilot-sport-all-season-4,미쉐린 Pilot Sport All Season 4,매칭,michelin-pilot-sport-all-season-4,미쉐린 파일럿 스포츠 올시즌 4,사계절,PILOTSPORTALLSEASON4,154,0,0,154,0,0,19,0,135
+166,5ae4483c-8bd1-46d4-9dda-38d0cf0e3949,콘티넨탈-프로콘택트-ls-purecontact-ls,콘티넨탈 프로콘택트 LS (PureContact LS),미매칭(국내 미등록·신모델·표기 불명),,,,,0,0,0,0,0,0,0,0,0
+167,afddaef7-ef41-4b95-81c7-78c9d48df244,피렐리-스콜피온-버디,피렐리 스콜피온 버디,미매칭(국내 미등록·신모델·표기 불명),,,,,0,0,0,0,0,0,0,0,0
+168,c4b2cc73-cee3-4d9d-9414-b4aac931152e,cooper-endeavor-plus-ii,Cooper Endeavor Plus II,미매칭(국내 미등록·신모델·표기 불명),,,,,0,0,0,0,0,0,0,0,0
+169,da8d7c4e-ec7a-4dff-9b51-af74c69b7d44,넥센-n-fera-시리즈,넥센 N'FERA 시리즈,브랜드·시리즈 단위,,,,,0,0,0,0,0,0,0,0,0
+170,291931de-0e68-4277-aff5-1b60d624b1f5,bridgestone-turanza-quiettrack-2,Bridgestone Turanza QuietTrack,매칭,bridgestone-turanza-quiettrack,브리지스톤 투란자 콰이어트트랙,사계절,TURANZAQUIETTRACK,19,0,0,0,19,0,0,0,19
+171,3dee945c-6a10-4cd2-85be-dc3379d71eb1,요코하마-지오랜더,요코하마 지오랜더,브랜드·시리즈 단위,,,,,0,0,0,0,0,0,0,0,0
+172,5d257f19-3ccb-48a5-8f53-971fe017b48a,hankook-dynapro-hp2,Hankook Dynapro HP2,매칭,hankook-dynapro-hp2-ra33,한국 다이나프로 HP2,사계절,DYNAPROHP2RA33,91,0,3,39,49,2,10,32,47
+173,7eb72ab8-924a-4599-9b50-c6ccaf93db54,pirelli-p-zero-winter-2-2,Pirelli P Zero Winter 2,겨울용(등급 파일에 대부분 없음),,,겨울,,0,0,0,0,0,0,0,0,0
+174,2388a18b-f930-4e00-b0c9-606b6bf24eb1,콘티넨탈-맥스콘택트-mc7,콘티넨탈 맥스콘택트 MC7,매칭,continental-maxcontact-mc7,콘티넨탈 맥스콘택트 MC7,여름,MAXCONTACTMC7,47,47,0,0,0,0,0,0,47
+175,1c17c0ad-0fa1-425e-9d01-c1c1e5a3bb92,금호-크루젠-hp72,금호 크루젠 HP72,매칭,kumho-crugen-gt-pro-hp72,금호 크루젠 GT Pro HP72,사계절,CRUGENGTPROHP72,53,0,0,53,0,2,51,0,0
+176,30fce0f5-0d80-4579-b427-396040d2d3bd,n-fera-프리머스-as,N'FERA 프리머스 AS,매칭,nexen-nfera-primus-as-t1,넥센 엔페라 프리머스 AS T1,사계절,NFERAPRIMUSAST1,56,0,0,15,41,0,0,1,55
+177,eb128fa8-186d-434b-94ce-2dc3c35d1027,미쉐린-파일럿-알핀,미쉐린 파일럿 알핀,겨울용(등급 파일에 대부분 없음),,,겨울,,0,0,0,0,0,0,0,0,0
+178,15c311e1-cf50-426f-849e-2b84fd8ad595,bridgestone-blizzak-2,Bridgestone Blizzak,겨울용(등급 파일에 대부분 없음),,,겨울,,0,0,0,0,0,0,0,0,0
+179,c831e0da-ec06-44ce-b5b6-ae6a2f2642ab,넥센타이어-엔페라-슈프림-ev,넥센타이어 엔페라 슈프림 EV,미매칭(국내 미등록·신모델·표기 불명),,,,,0,0,0,0,0,0,0,0,0
+180,750c3a1b-2c1a-4c58-ba91-64c43655a1cf,한국타이어-윈터-아이온-아이셉트-iw01,한국타이어 윈터 아이온 아이셉트 IW01,겨울용(등급 파일에 대부분 없음),,,겨울,,0,0,0,0,0,0,0,0,0
+181,4f8ba803-d84a-4d61-a0e3-a4afd278a496,미쉐린-라티튜드-x-아이스,미쉐린 라티튜드 X-아이스,겨울용(등급 파일에 대부분 없음),,,겨울,,0,0,0,0,0,0,0,0,0
+182,8d356468-e0f1-4ea1-8ea2-df82497137ff,컨티넨탈-dws06-plus,컨티넨탈 DWS06 Plus,매칭,continental-extremecontact-dws06-plus,콘티넨탈 익스트림콘택트 DWS06 플러스,사계절,EXTREMECONTACTDWS06PLUS,74,0,74,0,0,0,0,0,74
+183,e4557e97-6ea7-4184-92d5-77e1df1171a6,사일런-sailun,사일런(Sailun),브랜드·시리즈 단위,,,,,0,0,0,0,0,0,0,0,0
+184,8363360a-da13-46a7-996c-91d598a9fe3c,한국타이어-아이온,한국타이어 아이온,브랜드·시리즈 단위,,,,,0,0,0,0,0,0,0,0,0
+185,d957a3f0-aa12-4e86-9658-56b3e9e72507,금호타이어-솔루스-ta31-ev,금호타이어 솔루스 TA31 EV,매칭,kumho-solus-ev-ta31,금호 솔루스 TA31+ EV,사계절,SOLUSEVTA31,4,0,0,2,2,1,0,3,0
+186,c5f0f57d-9870-4f34-825f-295a246bb7f8,goodyear-wrangler-duratrac-2,Goodyear Wrangler Duratrac,미매칭(국내 미등록·신모델·표기 불명),,,,,0,0,0,0,0,0,0,0,0
+187,638691e8-abc1-4b01-9286-6f96eecad263,pirelli-p-zero-r,Pirelli P Zero R,미매칭(국내 미등록·신모델·표기 불명),,,,,0,0,0,0,0,0,0,0,0
+188,f002b497-55ad-4c6e-ab3e-308e506583f8,general-altimax-rt45-2,General AltiMAX RT45,미매칭(국내 미등록·신모델·표기 불명),,,,,0,0,0,0,0,0,0,0,0
+189,804b2ed3-3c7f-4318-9cc5-edcaa68f9ff1,프로콘택트,프로콘택트,브랜드·시리즈 단위,,,,,0,0,0,0,0,0,0,0,0
+190,ac44d556-51c7-4bbf-a9a1-70951aab3b08,굿이어-어슈어런스-맥스가드-suv,굿이어 어슈어런스 맥스가드 SUV,매칭,goodyear-assurance-maxguard-suv,굿이어 어슈어런스 맥스가드 SUV,사계절,ASSURANCEMAXGUARDSUV,21,0,6,13,2,0,0,7,14
+191,b78cd0fc-4a0d-4502-9e29-bbf25270805d,콘티넨탈-프리미엄-콘택트-6-pc6,콘티넨탈 프리미엄 콘택트 6 (PC6),매칭,continental-premium-contact-6,콘티넨탈 프리미엄콘택트 6,여름,PREMIUMCONTACT6,75,23,51,1,0,3,29,42,1
+192,97a0123e-5022-469f-aa20-52683487ab45,미쉐린-에너지세이버-as,미쉐린 에너지세이버 AS,미매칭(국내 미등록·신모델·표기 불명),,,,,0,0,0,0,0,0,0,0,0
+193,05cbd521-a39b-4743-b699-c212171c0bd6,ta31-suv형,TA31 SUV형,매칭,kumho-solus-ta31,금호 솔루스 TA31,사계절,SOLUSTA31|SOLUSTA31TA31|TA31,129,0,7,90,32,4,21,67,37
+194,38e67041-b3e8-4034-8c9d-95daaa0f6484,iz2a,iZ2A,겨울용(등급 파일에 대부분 없음),,,겨울,,0,0,0,0,0,0,0,0,0
+195,ade52712-d9b9-474c-a745-065c81a7e90d,콘티시즌콘택트,콘티시즌콘택트,미매칭(국내 미등록·신모델·표기 불명),,,,,0,0,0,0,0,0,0,0,0
+196,bf741eb8-520a-4d63-a89e-15dfdd41f12b,한국타이어-키너지-4s2-suv,한국타이어 키너지 4S2 SUV,미매칭(국내 미등록·신모델·표기 불명),,,,,0,0,0,0,0,0,0,0,0
+197,d4bb6dc5-eb5d-4495-9930-fddadc678b42,ps5-3,PS5,매칭,michelin-pilot-sport-5,미쉐린 파일럿 스포츠 5,여름,PILOTSPORT5,71,56,15,0,0,0,0,56,15
+198,f62017cd-457d-41bb-a5e5-be6b0b5127ab,이노뷔-ennov-프리미엄-등,이노뷔 (Ennov 프리미엄 등),매칭,kumho-ennov-premium-va91,금호 이노뷔 프리미엄 VA91,사계절,ENNOVPREMIUMVA91,30,0,0,30,0,1,29,0,0
+199,73e1778e-de10-4f1d-9c9c-8b0270804f96,타이어프로,타이어프로,판매점·서비스,,,,,0,0,0,0,0,0,0,0,0
+200,e9943afa-d6dd-4469-8943-9113367b86c2,넥센-로디안-roadian-시리즈,넥센 로디안(Roadian) 시리즈,브랜드·시리즈 단위,,,,,0,0,0,0,0,0,0,0,0
+201,ed78b9c1-3a12-447c-bc03-f2a89859e99b,k-silent,K-Silent,미매칭(국내 미등록·신모델·표기 불명),,,,,0,0,0,0,0,0,0,0,0
+202,14543ba7-5700-4788-a3de-ca215d2725b7,콘티넨탈-에코콘택트-ev-ecocontact-ev,콘티넨탈 에코콘택트 EV (EcoContact EV),미매칭(국내 미등록·신모델·표기 불명),,,,,0,0,0,0,0,0,0,0,0
+203,954a5950-069a-4f01-8146-60c17bc838d9,알핀,알핀,겨울용(등급 파일에 대부분 없음),,,겨울,,0,0,0,0,0,0,0,0,0
+204,b1d4997f-cccd-4977-94cf-f8b529e5721a,t-station,T-Station,판매점·서비스,,,,,0,0,0,0,0,0,0,0,0
+205,15dd5f11-5aa3-406e-ba7f-45bdaad9facc,피렐리-스콜피온-일렉트,피렐리 스콜피온 일렉트,미매칭(국내 미등록·신모델·표기 불명),,,,,0,0,0,0,0,0,0,0,0
+206,5811e187-9caf-45f8-9384-d825b07d986e,하빌리드-235-60r16,하빌리드 235/60R16,판매점·서비스,,,,,0,0,0,0,0,0,0,0,0
+207,6f239705-a0b5-48ad-b386-5dcc5ec8bd3d,엔페라-ev-시리즈,엔페라 EV 시리즈,브랜드·시리즈 단위,,,,,0,0,0,0,0,0,0,0,0
+208,cd521937-5458-4c76-89ce-f9df3c07dd1c,콘티넨탈-컴포트-컨택트-7,콘티넨탈 컴포트 컨택트 7,매칭,continental-comfortcontact-cc7,콘티넨탈 컴포트콘택트 CC7,여름,COMFORTCONTACTCC7,18,0,0,18,0,0,0,0,18
+209,ec4584c3-a835-40b6-87ea-a1b3b2bc0e66,아이온-ion,아이온(iON),브랜드·시리즈 단위,,,,,0,0,0,0,0,0,0,0,0
+210,fe8a7953-2380-4594-9e77-3fe8379e0033,울트라-콘택트-6-ev-uc6-ev,울트라 콘택트 6 EV (UC6 EV),미매칭(국내 미등록·신모델·표기 불명),,,,,0,0,0,0,0,0,0,0,0
+211,4567db50-f37d-4239-96d7-d1b1e9808cf8,한국-벤투스-s1,한국 벤투스 S1,브랜드·시리즈 단위,,,,,0,0,0,0,0,0,0,0,0
+212,670476b2-ca94-4bbc-b00b-2abcd2f8855e,소토제로,소토제로,겨울용(등급 파일에 대부분 없음),,,겨울,,0,0,0,0,0,0,0,0,0
+213,b61c3a96-9ca3-4a8f-8e12-dc84e5131912,한국타이어-키너지-시리즈,한국타이어 키너지 시리즈,브랜드·시리즈 단위,,,,,0,0,0,0,0,0,0,0,0
+214,4bfbfc4f-a31f-48e0-9020-f20c17df01f4,p-zero-elect,P Zero Elect,미매칭(국내 미등록·신모델·표기 불명),,,,,0,0,0,0,0,0,0,0,0
+215,b346385f-9cce-4014-aa4a-7de1735835fb,한국타이어-ion-시리즈,한국타이어 iON 시리즈,브랜드·시리즈 단위,,,,,0,0,0,0,0,0,0,0,0
+216,cf98ae80-6f7f-4ea5-a644-79959f5a39f1,winguard-sport-2,Winguard Sport 2,겨울용(등급 파일에 대부분 없음),,,겨울,,0,0,0,0,0,0,0,0,0
+217,f254ab5d-86b7-4039-a41f-5224d45cedad,아이스제로,아이스제로,겨울용(등급 파일에 대부분 없음),,,겨울,,0,0,0,0,0,0,0,0,0
+218,398cbfd1-814c-4061-9f42-997879049194,미쉐린-파일럿-스포츠-시리즈,미쉐린 파일럿 스포츠 시리즈,브랜드·시리즈 단위,,,,,0,0,0,0,0,0,0,0,0
+219,76fb0087-e582-4447-a596-d0998c01ec07,금호-마제스티-솔루스-엣지-ta91,금호 마제스티 솔루스 엣지 (TA91),매칭,kumho-majesty-edge-solus-ta91,금호 마제스티 솔루스 엣지 TA91+,사계절,MAJESTYEDGESOLUSTA91,28,0,0,28,0,0,4,24,0
+220,77d615a3-8230-4eee-b946-bf40006ae3ab,p-zero-시리즈,P Zero 시리즈,브랜드·시리즈 단위,,,,,0,0,0,0,0,0,0,0,0
+221,bd52cbb4-8903-4fea-8ced-ec494b25a2e0,바이킹컨택트,바이킹컨택트,미매칭(국내 미등록·신모델·표기 불명),,,,,0,0,0,0,0,0,0,0,0
+222,c18b2d9c-3d6d-40e8-b9d3-e92ccd27d827,마일클,마일클,판매점·서비스,,,,,0,0,0,0,0,0,0,0,0
+223,182f651e-ce36-41ff-9b7a-347a8c4ad651,michelin-alpin-시리즈,Michelin Alpin 시리즈,브랜드·시리즈 단위,,,,,0,0,0,0,0,0,0,0,0
+224,af4c35c1-1347-49e3-b2d7-20c36d3f9f24,미쉐린-크로스클라이밋-계열-cc2-cc3-sport,미쉐린 크로스클라이밋 계열 (CC2 / CC3 Sport),브랜드·시리즈 단위,,,,,0,0,0,0,0,0,0,0,0
+225,b0204826-e080-4975-a506-33e04c8c9f43,렌트리,렌트리,판매점·서비스,,,,,0,0,0,0,0,0,0,0,0
+226,5fd5b12b-e3f0-4805-84cc-c97993a88ca3,n프리즈,N프리즈,브랜드·시리즈 단위,,,,,0,0,0,0,0,0,0,0,0
+227,25e9e4c5-9be7-4068-ba45-f34ccda55fe8,엔페라-시리즈,엔페라 시리즈,브랜드·시리즈 단위,,,,,0,0,0,0,0,0,0,0,0
+228,d4da2a0f-3c80-48e7-ad32-a5d2a09458d9,엔-블루-4시즌-2,엔 블루 4시즌 2,미매칭(국내 미등록·신모델·표기 불명),,,,,0,0,0,0,0,0,0,0,0
+229,663725b4-4e6d-48ce-9cf9-1971f5f9e0dc,벤투스-s-시리즈,벤투스 S 시리즈,브랜드·시리즈 단위,,,,,0,0,0,0,0,0,0,0,0
+230,a1a6f425-a770-4e41-bb23-d8e2fcc71ec1,콘티넨탈-스포츠-콘택트,콘티넨탈 스포츠 콘택트,브랜드·시리즈 단위,,,,,0,0,0,0,0,0,0,0,0
+231,b175d58c-945d-4184-9dd0-1ed21dedcf4d,일렉트릭-콘택트-electriccontact,일렉트릭 콘택트 (ElectricContact),미매칭(국내 미등록·신모델·표기 불명),,,,,0,0,0,0,0,0,0,0,0
+232,9656b846-98f1-4763-9dc2-ff4dd5fe7526,프리미엄콘택트-시리즈,프리미엄콘택트 시리즈,브랜드·시리즈 단위,,,,,0,0,0,0,0,0,0,0,0
+233,6d19e372-405c-4ef7-b91e-721434f13890,potenza-sport,Potenza Sport,매칭,bridgestone-potenza-sport,브리지스톤 포텐자 스포츠,여름,POTENZASPORT,119,87,23,8,1,5,19,39,56
+234,af76b9bb-e860-4551-8c12-9502031f5e93,스포츠콘택트-7,스포츠콘택트 7,매칭,continental-sport-contact-7,콘티넨탈 스포츠콘택트 7,여름,SPORTCONTACT7,116,91,25,0,0,2,5,58,51
+235,c006b372-ebb3-41ee-9469-763ad49c1d0a,마제스티-ev,마제스티 EV,미매칭(국내 미등록·신모델·표기 불명),,,,,0,0,0,0,0,0,0,0,0
+236,c42d8016-f715-4656-90e2-2529b2cd8152,넥센-primus-as-t1,넥센 Primus AS T1,매칭,nexen-nfera-primus-as-t1,넥센 엔페라 프리머스 AS T1,사계절,NFERAPRIMUSAST1,56,0,0,15,41,0,0,1,55
+237,49ce5eb5-45f4-44ca-8fe8-fd7efade8ae8,미쉐린-파일럿-알핀-6,미쉐린 파일럿 알핀 6,겨울용(등급 파일에 대부분 없음),,,겨울,,0,0,0,0,0,0,0,0,0
+238,8417cc53-4979-4dfa-bbf4-d348f780fbf7,금호타이어-마제스티-시리즈,금호타이어 마제스티 시리즈,브랜드·시리즈 단위,,,,,0,0,0,0,0,0,0,0,0
+239,309d836d-7c4a-4402-bc5a-7dfa259a60a1,한국타이어-윈터-아이셉트-에보4-suv,한국타이어 윈터 아이셉트 에보4 SUV,겨울용(등급 파일에 대부분 없음),,,겨울,,0,0,0,0,0,0,0,0,0
+240,83e5c403-9e59-4f4c-a116-a693d4265613,하빌리드,하빌리드,판매점·서비스,,,,,0,0,0,0,0,0,0,0,0
+241,053b282b-f5af-402b-bcfe-3fa16eeeb57f,프라이머시-계열,프라이머시 계열,브랜드·시리즈 단위,,,,,0,0,0,0,0,0,0,0,0
+242,7beca054-a16e-4d16-8041-b8ffb30a3e7c,미쉐린-크로스클라이밋,미쉐린 크로스클라이밋,브랜드·시리즈 단위,,,,,0,0,0,0,0,0,0,0,0
+243,9e60faa7-6126-440c-b759-9cbd6438a72f,넥센타이어-엔페라-스포츠-ev,넥센타이어 엔페라 스포츠 EV,미매칭(국내 미등록·신모델·표기 불명),,,,,0,0,0,0,0,0,0,0,0
+244,257810e4-66d4-48ad-b6c0-91d086ae0190,한국타이어-모하비-더-마스터-suv,한국타이어 모하비 더 마스터 SUV,미매칭(국내 미등록·신모델·표기 불명),,,,,0,0,0,0,0,0,0,0,0
+245,be073576-7cff-4dd5-9716-6a3f42673d9e,넥센-cp521,넥센 CP521,매칭,nexen-cp521,넥센 CP521,사계절,CP521,4,0,0,1,3,0,0,2,2
+246,27744b7a-de5e-4071-a2a8-9c36e5ee043c,피렐리-신투라토-윈터3,피렐리 신투라토 윈터3,겨울용(등급 파일에 대부분 없음),,,겨울,,0,0,0,0,0,0,0,0,0
+247,1dcc8049-7360-4625-b0a2-ac97ba32f074,하빌리드-로체,하빌리드 로체,판매점·서비스,,,,,0,0,0,0,0,0,0,0,0
+248,6cb9a287-7e7a-453b-8707-229eb624c929,콘티넨탈-울트라콘택트-uc6,콘티넨탈 울트라콘택트 UC6,매칭,continental-ultracontact-uc6,콘티넨탈 울트라콘택트 UC6,여름,ULTRACONTACTUC6,59,0,37,22,0,0,0,22,37
+249,e1d8fef0-4580-46df-b705-1ad31752e61d,미쉐린-프라이머시-5-에너지,미쉐린 프라이머시 5 에너지,매칭,michelin-primacy-5-energy,미쉐린 프라이머시 5 에너지,여름,PRIMACY5ENERGY,91,0,0,91,0,17,74,0,0
+250,1b49983f-b101-48f7-9cf7-e03bc96113ee,한국타이어-아이온-아이셉트-suv-ion-i-cept-suv,한국타이어 아이온 아이셉트 SUV (iON i*cept SUV),겨울용(등급 파일에 대부분 없음),,,겨울,,0,0,0,0,0,0,0,0,0
+251,c83a86dd-bf92-4bf4-a378-86f37b009d3b,costco-2,Costco,판매점·서비스,,,,,0,0,0,0,0,0,0,0,0
+252,d11d8089-5cbd-44a9-9186-92aeabf89a0b,금호타이어-이노뷔-va91,금호타이어 이노뷔 VA91,매칭,kumho-ennov-premium-va91,금호 이노뷔 프리미엄 VA91,사계절,ENNOVPREMIUMVA91,30,0,0,30,0,1,29,0,0
+253,d74107f1-6987-4aeb-88ae-f489f68a47c2,금호타이어-마제스티-계열-ta92-ta91,금호타이어 마제스티 계열 (TA92·TA91+),브랜드·시리즈 단위,,,,,0,0,0,0,0,0,0,0,0
+254,dd939d13-ab02-402f-914c-d2093c9769af,한국타이어-벤투스-s1-에보3-ev-ventus-s1-evo3-ev,한국타이어 벤투스 S1 에보3 ev (Ventus S1 evo3 ev),매칭,hankook-ventus-s1-evo3-ev-k127e,한국 벤투스 S1 evo3 EV,여름,VENTUSS1EVO3EVK127E,35,19,16,0,0,16,13,6,0
+255,b65fddb3-3ff8-4088-8873-8af8c8526740,코스트코-타이어-센터,코스트코 타이어 센터,판매점·서비스,,,,,0,0,0,0,0,0,0,0,0
+256,18aa417f-d2cb-48a6-9bc1-4b38e0fbb1cb,바이킹콘택트-7,바이킹콘택트 7,미매칭(국내 미등록·신모델·표기 불명),,,,,0,0,0,0,0,0,0,0,0
+257,7eaac534-65b7-443b-a600-34a8244e48ba,미쉐린-파일럿-스포츠-4-s-pilot-sport-4-s,미쉐린 파일럿 스포츠 4 S (Pilot Sport 4 S),매칭,michelin-pilot-sport-4-s,미쉐린 파일럿 스포츠 4S,여름,PILOTSPORT4S|MICHELINPILOTSPORT4S,365,120,134,100,11,0,0,0,365
+258,55530f4a-a46e-4d9b-b05f-7b09a5a9abac,바이킹콘택트-8,바이킹콘택트 8,미매칭(국내 미등록·신모델·표기 불명),,,,,0,0,0,0,0,0,0,0,0
+259,cf2b9891-7920-4427-bb73-33e611ca72ee,마이클,마이클,브랜드·시리즈 단위,,,,,0,0,0,0,0,0,0,0,0
+260,46e8153d-b866-467e-8bb8-488a4a430b8b,한국타이어-벤투스-s1-노블2,한국타이어 벤투스 S1 노블2,매칭,hankook-ventus-s1-noble-2-h452,한국 벤투스 S1 노블2,사계절,VENTUSS1NOBLE2H452,52,0,8,40,4,0,2,19,31
+261,a1295ed3-453b-4ffd-bcad-7a6eb9471f0c,콘티넨탈-윈터콘택트-ts870,콘티넨탈 윈터콘택트 TS870,겨울용(등급 파일에 대부분 없음),,,겨울,,0,0,0,0,0,0,0,0,0
+262,a8584d91-bc08-4c46-b324-a7e0fdd68737,넥센-엔블루-4s2,넥센 엔블루 4S2,미매칭(국내 미등록·신모델·표기 불명),,,,,0,0,0,0,0,0,0,0,0
+263,d598153c-f8b3-4683-8121-0bbe2c41e8db,한국-키너지-4s-2,한국 키너지 4S 2,미매칭(국내 미등록·신모델·표기 불명),,,,,0,0,0,0,0,0,0,0,0
+264,7bb82158-6606-4f75-ba64-500581a72217,금호-솔루스-4s-ha32,금호 솔루스 4S HA32,미매칭(국내 미등록·신모델·표기 불명),,,,,0,0,0,0,0,0,0,0,0

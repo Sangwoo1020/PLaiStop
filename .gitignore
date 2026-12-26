@@ -1,0 +1,17 @@
+.env
+.env.*
+node_modules/
+.DS_Store
+
+# 비공개 작업 문서
+reports/
+research_notes/
+docs/기획서.md
+.claude/
+
+# 빌드 산출물
+backend/build/
+backend/.gradle/
+frontend/.next/
+frontend/node_modules/
+*.log
