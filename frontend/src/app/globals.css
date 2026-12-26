@@ -135,3 +135,17 @@ ul.plain > li { padding: 12px 0; border-bottom: 1px solid var(--line); }
 main ul:not([class]) { padding-left: 20px; }
 main ul:not([class]) li { margin-bottom: 8px; }
 code { font-size: 13px; background: var(--asphalt-2); padding: 1px 5px; border-radius: 3px; word-break: break-all; }
+
+.stage { margin: 24px -20px; }
+.stage .stop-figure { margin: 0; }
+.stage-canvas { height: 230px; background: var(--asphalt); }
+.stage-legend { list-style: none; margin: 10px 20px 0; padding: 0; font-size: 14px; }
+.stage-legend li { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+.swatch { width: 14px; height: 14px; border-radius: 2px; flex: none; }
+.stage-note { color: var(--muted); font-size: 13px; margin: 6px 20px 0; }
+.stage-controls { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 20px 0; }
+.stage-controls button {
+  height: 36px; padding: 0 12px; background: transparent; color: var(--text);
+  border: 1px solid var(--line); border-radius: 4px; font: inherit; font-size: 14px; cursor: pointer;
+}
+.stage-controls button:hover { border-color: var(--sign); color: var(--sign); }

@@ -7,9 +7,9 @@ import type { Verdict } from "@/lib/api";
  */
 export function StopFigure({ verdict, better, worse }: { verdict: Verdict; better: string; worse: string }) {
   if (verdict.kind !== "different") return null;
-  const W = 600;
-  const start = 40;
-  const unit = 330; // 좋은 등급 차의 제동거리를 330으로 둔다
+  const W = 420;
+  const start = 24;
+  const unit = 230; // 좋은 등급 차의 제동거리를 330으로 둔다
   const stopA = start + unit;
   const min = verdict.minPercent / 100;
   const max = verdict.maxPercent === null ? null : verdict.maxPercent / 100;
@@ -38,7 +38,7 @@ export function StopFigure({ verdict, better, worse }: { verdict: Verdict; bette
         {max === null ? null : <line x1={bandTo} y1="126" x2={bandTo} y2="170" stroke="#f2c230" strokeWidth="2" />}
         <rect x={(bandFrom + bandTo) / 2 - 22} y="132" width="44" height="32" rx="5" fill="#f2c230" />
         <text x={start + 8} y="128" fill="#eceae4" fontSize="13">{worse}</text>
-        <text x={Math.min(bandFrom, W - 190)} y="186" fill="#f2c230" fontSize="13">{label}</text>
+        <text x={Math.min(bandFrom, W - 150)} y="186" fill="#f2c230" fontSize="13">{label}</text>
 
         <line x1={stopA} y1="20" x2={stopA} y2="190" stroke="#eceae4" strokeWidth="1" strokeDasharray="3 5" opacity="0.6" />
       </svg>

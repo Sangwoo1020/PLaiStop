@@ -5,6 +5,7 @@ import { Claims } from "@/components/Claims";
 import { CopyLink } from "@/components/CopyLink";
 import { Source } from "@/components/Source";
 import { StopFigure } from "@/components/StopFigure";
+import { StopStage } from "@/components/StopStage";
 import { getCompare, getRegions, type CompareResponse, type Region } from "@/lib/api";
 import { genrank, gradeText, josa, topicCount } from "@/lib/format";
 import { parseTireSize, sizeLabel, sizeSlug } from "@/lib/tireSize";
@@ -101,7 +102,16 @@ export default async function ComparePage(props: Props) {
       <p className="verdict">{s.main}</p>
       {s.tail ? <p className="verdict"><strong>{s.tail}</strong></p> : null}
 
-      <StopFigure verdict={v} better={better.name} worse={worse.name} />
+      {v.kind === "different" ? (
+        <StopStage
+          min={v.minPercent / 100}
+          max={v.maxPercent === null ? null : v.maxPercent / 100}
+          better={better.name}
+          worse={worse.name}
+        >
+          <StopFigure verdict={v} better={better.name} worse={worse.name} />
+        </StopStage>
+      ) : null}
 
       <ul className="pair">
         {[data.a, data.b].map((t) => (
