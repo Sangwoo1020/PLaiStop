@@ -60,6 +60,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
   return {
     title: `${data.a.name} 대 ${data.b.name}, ${data.size} 젖은 노면 등급 비교`,
     description: `${s.main} ${s.tail ?? ""}`.trim(),
+    alternates: { canonical: `/compare/${sizeSlug(loaded.size)}/${data.a.slug}-vs-${data.b.slug}` },
   };
 }
 

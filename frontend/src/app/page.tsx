@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { SizeForm } from "@/components/SizeForm";
 import { Source } from "@/components/Source";
@@ -6,6 +7,8 @@ import { countsText, genrank, josa, topicCount } from "@/lib/format";
 import { COMMON_SIZES } from "@/lib/site";
 
 export const instant = false;
+
+export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 export default async function Home() {
   const [meta, sizes] = await Promise.all([getMeta().catch(() => null), getSizes().catch(() => null)]);

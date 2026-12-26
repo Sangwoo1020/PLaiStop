@@ -33,7 +33,7 @@ export default async function Method() {
       <h2>AI 추천 타이어와 공식 등급을 이은 방법</h2>
       <p>
         GenRank.com의 타이어 이름과 공식 파일의 모델명은 표기가 다릅니다(예: “한국타이어 다이나프로 HPX”와 “DynapRo HPX / RA43”).
-        이름을 사람이 읽고 하나씩 이은 대조표를 만들었고, 저장소의 <code>data/mapping/genrank_tire_to_kea.csv</code>에 공개합니다.
+        자동 규칙 대신 이름을 하나씩 읽어 이은 대조표를 만들었고, 저장소의 <code>data/mapping/genrank_tire_to_kea.csv</code>에 공개합니다.
         {meta ? ` 지금 ${meta.models}개 모델, ${meta.sizes}개 규격이 이어져 있습니다.` : ""} 브랜드 이름만 있는 항목, 판매점, 겨울용 타이어(공식
         자료가 거의 없음), 국내 미등록 모델은 잇지 않았습니다.
       </p>
@@ -84,8 +84,8 @@ export default async function Method() {
 
       <h2>만든 방법</h2>
       <p>
-        이 서비스의 코드와 문서는 사람이 방향과 판단을 정하고 AI 코딩 도구(Claude Code)로 작성했습니다. 데이터 대조표와 계산
-        규칙은 사람이 확인했습니다.
+        기획, 코드, 문서, 대조표 작성에 AI 코딩 도구(Claude Code)를 썼고, 방향과 최종 판단은 사람이 했습니다. 대조표는 틀릴 수
+        있으므로 표 전체를 저장소에 공개합니다.
       </p>
     </>
   );
