@@ -20,6 +20,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               {SITE.name}
             </Link>
             <nav>
+              <Link href="/question">AI가 한 말</Link>
+              <Link href="/shops">전문점</Link>
               <Link href="/method">근거와 한계</Link>
             </nav>
           </div>

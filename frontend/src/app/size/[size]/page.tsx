@@ -1,6 +1,10 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getSizes, getTiresAtSize, type SizeResponse, type TireAtSize } from "@/lib/api";
+import { PickTwo } from "@/components/PickTwo";
+import { Source } from "@/components/Source";
+import { getSizes, getTiresAtSize, type SizeResponse, type Tire } from "@/lib/api";
+import { genrank, gradeText, topicCount } from "@/lib/format";
 import { COMMON_SIZES } from "@/lib/site";
 import { parseTireSize, sizeLabel, sizeSlug } from "@/lib/tireSize";
 
@@ -34,14 +38,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-function gradeText(grades: number[]) {
-  if (grades.length === 0) return "등급 없음";
-  if (grades.length === 1) return `${grades[0]}등급`;
-  return `${grades[0]}~${grades[grades.length - 1]}등급`;
-}
-
-function summary(label: string, tires: TireAtSize[]) {
-  const best = tires.map((t) => t.wetGrades[0]).filter((g) => g !== undefined);
+function summary(label: string, tires: Tire[]) {
+  const best = tires.map((t) => t.wetGrades?.[0]).filter((g) => g !== undefined);
   const count = (g: number) => best.filter((x) => x === g).length;
   return `${label}로 나오는 AI 추천 타이어 ${tires.length}개 가운데 젖은 노면 1등급은 ${count(1)}개, 4등급은 ${count(4)}개입니다.`;
 }
@@ -77,45 +75,72 @@ export default async function SizePage({ params }: Props) {
           이 규격으로 등록된 AI 추천 타이어의 공식 등급 자료가 없습니다. 옆면의 숫자를 다시 확인하거나 다른 규격을 넣어 보세요.
         </p>
         <p className="note">공식 등급은 한국에너지공단 {data.keaAsOf} 기준이며, 그 뒤에 나온 타이어는 들어 있지 않습니다.</p>
+        <p>
+          <Link href="/">규격 다시 넣기</Link>
+        </p>
       </>
     );
   }
+
+  const week = data.tires.find((t) => t.week)?.week ?? null;
+  const answers = data.topics.answers ?? 0;
 
   return (
     <>
       <h1>{label}</h1>
       <p className="lead">{summary(label, data.tires)}</p>
 
-      {SEASONS.map(({ key, note }) => {
-        const tires = data.tires
-          .filter((t) => t.season === key)
-          .sort((a, b) => (a.wetGrades[0] ?? 9) - (b.wetGrades[0] ?? 9) || a.name.localeCompare(b.name, "ko"));
-        if (tires.length === 0) return null;
-        return (
-          <section key={key} aria-labelledby={`season-${key}`}>
-            <h2 id={`season-${key}`}>
-              {key} <span className="count">{tires.length}개</span>
-            </h2>
-            <p className="note">{note}</p>
-            <ul className="tire-list">
-              {tires.map((t) => (
-                <li key={t.slug}>
-                  <span className="tire-name">{t.name}</span>
-                  <span className="tire-grade">
-                    <span className="grade-label">젖은 노면</span> <strong>{gradeText(t.wetGrades)}</strong>
-                    {t.wetGrades.length > 1 ? <span className="grade-note">제품에 따라 다름</span> : null}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </section>
-        );
-      })}
+      <form action="/go/compare" method="get" id="list">
+        <input type="hidden" name="size" value={sizeSlug(size)} />
+        {SEASONS.map(({ key, note }) => {
+          const tires = data.tires.filter((t) => t.season === key);
+          if (tires.length === 0) return null;
+          return (
+            <section key={key} aria-labelledby={`season-${key}`}>
+              <h2 id={`season-${key}`}>
+                {key} <span className="count">{tires.length}개</span>
+              </h2>
+              <p className="note">{note}</p>
+              <ul className="tire-list">
+                {tires.map((t) => (
+                  <li key={t.slug}>
+                    <label className="tire-pick">
+                      <input type="checkbox" name="t" value={t.slug} />
+                      <span className="tire-name">{t.name}</span>
+                    </label>
+                    <span className="tire-grade">
+                      <span className="grade-label">젖은 노면</span> <strong>{gradeText(t.wetGrades)}</strong>
+                      {(t.wetGrades?.length ?? 0) > 1 ? <span className="grade-note">제품에 따라 다름</span> : null}
+                    </span>
+                    <span className="tire-meta">
+                      {t.rank && t.genrankSlug ? (
+                        <a href={genrank.entity(t.genrankSlug)}>AI 추천 {t.rank}위</a>
+                      ) : (
+                        <span>이번 주 AI 추천 순위 없음</span>
+                      )}
+                      {" · "}
+                      <Link href={`/tire/${t.slug}`}>규격별 등급</Link>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          );
+        })}
+        <PickTwo />
+      </form>
 
-      <p className="note" style={{ marginTop: 32 }}>
-        젖은 노면 등급은 한국에너지공단에 등록된 값입니다({data.keaAsOf} 기준). 1등급이 가장 짧게 멈춥니다.
-        사계절용과 여름용은 쓰임이 달라 따로 묶었습니다.
+      <Source week={week} href={genrank.category("products-vehicles-tires")} label="타이어 순위" kea={data.keaAsOf} />
+      <p className="note">
+        AI 추천 순위는 AI가 답변에서 언급한 기록이며, 품질이나 판매 순위가 아닙니다. 사계절용과 여름용은 쓰임이 달라
+        따로 묶었습니다. 1등급이 젖은 길에서 가장 짧게 멈춥니다.
       </p>
+      {answers > 0 ? (
+        <p className="fact">
+          타이어를 묻는 질문에 AI가 내놓은 답변 {answers}편 가운데 젖은 노면을 말한 것은 {topicCount(data.topics, "wet")}편,
+          확인할 수 있는 효율등급을 말한 것은 {topicCount(data.topics, "label")}편입니다. <Link href="/question">AI가 한 말 보기</Link>
+        </p>
+      ) : null}
     </>
   );
 }
