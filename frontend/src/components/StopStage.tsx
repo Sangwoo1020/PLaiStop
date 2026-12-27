@@ -29,6 +29,8 @@ export function StopStage({
   const supported = useSyncExternalStore(noSubscribe, canUseWebGL, () => false);
   const [view, setView] = useState<"side" | "top">("side");
   const [runId, setRunId] = useState(0);
+  const hudA = useRef<HTMLElement>(null);
+  const hudB = useRef<HTMLElement>(null);
 
   useEffect(() => {
     if (!supported || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -55,12 +57,32 @@ export function StopStage({
       {mode === "scene" ? (
         <>
           <div className="stage-canvas" role="img" aria-label={`비 오는 도로에서 두 차가 같은 선에서 제동하는 장면. ${worse}의 차가 ${label}.`}>
-            <StopScene min={min} max={max} view={view} runId={runId} />
+            <StopScene
+              min={min}
+              max={max}
+              view={view}
+              runId={runId}
+              hudA={hudA}
+              hudB={hudB}
+              finalB={same ? undefined : max === null ? `${Math.round(100 + min * 100)} 이상` : `${Math.round(100 + min * 100)}~${Math.round(100 + max * 100)}`}
+            />
           </div>
           <ul className="stage-legend">
-            <li><span className="swatch" style={{ background: "#eceae4" }} /> {better}</li>
-            <li><span className="swatch" style={{ background: "#f2c230" }} /> {worse}{same ? "" : `: 노란 띠 안에서 멈춤 (${label})`}</li>
+            <li>
+              <span className="swatch" style={{ background: "#e9eaec" }} />
+              <span className="who">{better}</span>
+              <strong ref={hudA}>0</strong>
+            </li>
+            <li>
+              <span className="swatch" style={{ background: "#f2c230" }} />
+              <span className="who">{worse}</span>
+              <strong ref={hudB}>0</strong>
+            </li>
           </ul>
+          <p className="stage-scale">
+            제동을 시작한 뒤 간 거리입니다. {same ? "두 차가" : `${better}의 차가`} 멈춘 자리를 100으로 둡니다.
+            {same ? "" : ` ${worse}: ${label}.`}
+          </p>
           <p className="stage-note">
             {note ?? "길이는 비율만 나타냅니다. 노란 차는 띠의 가운데에 세웠지만, 실제로는 띠 안 어디서든 멈출 수 있습니다."}
           </p>

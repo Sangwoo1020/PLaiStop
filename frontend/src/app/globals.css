@@ -138,7 +138,7 @@ code { font-size: 13px; background: var(--asphalt-2); padding: 1px 5px; border-r
 
 .stage { margin: 24px -20px; }
 .stage .stop-figure { margin: 0; }
-.stage-canvas { height: 230px; background: var(--asphalt); }
+.stage-canvas { height: 270px; background: var(--asphalt); }
 .stage-legend { list-style: none; margin: 10px 20px 0; padding: 0; font-size: 14px; }
 .stage-legend li { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
 .swatch { width: 14px; height: 14px; border-radius: 2px; flex: none; }
@@ -150,4 +150,10 @@ code { font-size: 13px; background: var(--asphalt-2); padding: 1px 5px; border-r
 }
 .stage-controls button:hover { border-color: var(--sign); color: var(--sign); }
 
-@media (min-width: 700px) { .stage-canvas { height: 380px; } }
+@media (min-width: 700px) { .stage-canvas { height: 440px; } }
+
+.stage-legend li { justify-content: flex-start; }
+.stage-legend .who { flex: 1; min-width: 0; }
+.stage-legend strong { font-size: 22px; font-variant-numeric: tabular-nums; color: var(--text); min-width: 4.5em; text-align: right; }
+.stage-legend li:last-child strong { color: var(--sign); }
+.stage-scale { color: var(--muted); font-size: 13px; margin: 4px 20px 0; }
