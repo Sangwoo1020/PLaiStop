@@ -26,6 +26,9 @@ function canAnimate() {
   return animateCache;
 }
 
+/** 막대 전체가 나타내는 거리(100 기준의 배수). StopScene의 값과 같아야 한다. */
+const SCALE = 1.6;
+
 const WIDE = "(min-width: 1100px)";
 function watchWide(onChange: () => void) {
   const mq = window.matchMedia(WIDE);
@@ -94,17 +97,25 @@ export function HeroStage({
       <div className="hero-inner">
         <div className="hero-copy">{children}</div>
         <aside className="hero-panel" aria-label="제동 뒤 간 거리">
-          <p className="panel-title">제동 뒤 간 거리</p>
+          <p className="panel-title">제동 뒤 간 거리 <span>100 = {same ? "두 차가" : "흰 차가"} 멈춘 자리</span></p>
           <ul>
             <li>
               <span className="swatch" style={{ background: "#e9eaec" }} />
               <span className="who">{better}</span>
               <strong ref={hudA}>100</strong>
+              <span className="track" aria-hidden="true"><i /></span>
             </li>
-            <li>
+            <li
+              className="worse"
+              style={{
+                ["--from" as string]: `${((1 + min) / SCALE) * 100}%`,
+                ["--to" as string]: `${(Math.min(1 + (max ?? SCALE), SCALE) / SCALE) * 100}%`,
+              }}
+            >
               <span className="swatch" style={{ background: "#f2c230" }} />
               <span className="who">{worse}</span>
               <strong ref={hudB}>{range}</strong>
+              <span className="track" aria-hidden="true">{same ? null : <b />}<i /></span>
             </li>
           </ul>
           <p className="panel-note">

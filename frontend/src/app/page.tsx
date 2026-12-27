@@ -5,7 +5,7 @@ import { HeroStage } from "@/components/HeroStage";
 import { SizeForm } from "@/components/SizeForm";
 import { Source } from "@/components/Source";
 import { getMeta, getSizes } from "@/lib/api";
-import { countsText, genrank, josa, topicCount } from "@/lib/format";
+import { countsText, genrank, topicCount } from "@/lib/format";
 import { COMMON_SIZES } from "@/lib/site";
 
 export const instant = false;
@@ -34,6 +34,7 @@ export default async function Home() {
           />
         }
       >
+        <p className="eyebrow">GenRank.com AI 추천 × 한국에너지공단 공식 등급</p>
         <h1>
           AI가 추천한 타이어,
           <br />
@@ -50,27 +51,43 @@ export default async function Home() {
         </ul>
       </HeroStage>
 
-      {meta?.top ? (
-        <>
-          <h2>이번 주</h2>
-          <p className="fact">
-            AI 추천 1위 타이어 <Link href={`/tire/${meta.top.slug}`}>{meta.top.name}</Link>
-            {josa(meta.top.name, "은", "는")} 공식 젖은 노면 등급이 {countsText(meta.top)}입니다.
+      {meta && answers > 0 ? (
+        <section className="statement">
+          <p className="kicker">이번 주 AI가 한 말</p>
+          <p className="big-num">
+            {topicCount(meta.topics, "label")}
+            <span>/{answers}</span>
           </p>
-          {answers > 0 ? (
-            <p className="fact">
-              타이어를 묻는 질문의 AI 답변 {answers}편 가운데 {topicCount(meta.topics, "wet")}편이 젖은 노면을 말했고, 그것을 확인할 효율등급을
-              알려 준 것은 {topicCount(meta.topics, "label")}편입니다. <Link href="/question">AI가 한 말 보기</Link>
-            </p>
-          ) : null}
-          <Source week={meta.week} href={genrank.category("products-vehicles-tires")} label="타이어 순위" kea={meta.keaAsOf} />
-        </>
+          <p className="statement-text">
+            타이어를 묻는 질문의 AI 답변 {answers}편 가운데 <strong>{topicCount(meta.topics, "wet")}편이 젖은 노면을 말했습니다.</strong>{" "}
+            그런데 그 말을 확인할 수 있는 효율등급을 알려 준 답변은 {topicCount(meta.topics, "label")}편입니다.
+          </p>
+          <Link className="arrow" href="/question">AI가 한 말과 공식 등급 나란히 보기</Link>
+        </section>
       ) : null}
 
-      <h2>어디서 교체할까</h2>
-      <p>
-        <Link href="/shops">지역별 AI 추천 타이어 전문점</Link>
-      </p>
+      {meta?.top ? (
+        <section className="statement">
+          <p className="kicker">이번 주 AI 추천 1위</p>
+          <p className="statement-title">
+            <Link href={`/tire/${meta.top.slug}`}>{meta.top.name}</Link>
+          </p>
+          <p className="statement-text">
+            공식 젖은 노면 등급은 {countsText(meta.top)}입니다. AI 추천 순위는 AI가 답변에서 언급한 기록이고, 등급은 시험으로 매긴
+            값입니다. 둘은 서로 다른 이야기를 합니다.
+          </p>
+          <Source week={meta.week} href={genrank.category("products-vehicles-tires")} label="타이어 순위" kea={meta.keaAsOf} />
+        </section>
+      ) : null}
+
+      <section className="statement">
+        <p className="kicker">타이어를 골랐다면</p>
+        <p className="statement-title">
+          <Link href="/shops">어디서 교체할까</Link>
+        </p>
+        <p className="statement-text">지역마다 AI가 추천한 타이어 전문점을 GenRank.com 지역 지수로 보여 줍니다.</p>
+        <Link className="arrow" href="/shops">지역별 타이어 전문점 보기</Link>
+      </section>
     </>
   );
 }

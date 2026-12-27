@@ -8,6 +8,10 @@ import * as THREE from "three";
 import { DRACOLoader } from "three/examples/jsm/loaders/DRACOLoader.js";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
+import { EffectComposer } from "three/examples/jsm/postprocessing/EffectComposer.js";
+import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
+import { RenderPass } from "three/examples/jsm/postprocessing/RenderPass.js";
+import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPass.js";
 import { Reflector } from "three/examples/jsm/objects/Reflector.js";
 
 export type SceneProps = {
@@ -225,7 +229,7 @@ function makeRig(model: THREE.Object3D, ao: THREE.Texture | null, paint: string)
   return { root, wheels, brake };
 }
 
-const SPRAY_COUNT = 900;
+const SPRAY_COUNT = 700;
 
 function Car({
   paint, lane, distance, clock, shared, hud, finalText,
@@ -295,7 +299,7 @@ function Car({
 
     // 물보라: 달릴 때는 뒤로 날리고, 제동 중에는 앞바퀴에서 앞으로 크게 튄다.
     const s = spray;
-    s.debt += delta * ratio * (braking ? 900 : 480);
+    s.debt += delta * ratio * (braking ? 700 : 320);
     while (s.debt >= 1) {
       s.debt -= 1;
       const i = s.next;
@@ -324,7 +328,7 @@ function Car({
       s.pos[i * 3] += s.vel[i * 3] * delta;
       s.pos[i * 3 + 1] = Math.max(0.03, s.pos[i * 3 + 1] + s.vel[i * 3 + 1] * delta);
       s.pos[i * 3 + 2] += s.vel[i * 3 + 2] * delta;
-      const k = (s.life[i] / s.span[i]) * 0.8;
+      const k = (s.life[i] / s.span[i]) * 0.2;
       s.col[i * 3] = k * 0.8;
       s.col[i * 3 + 1] = k * 0.88;
       s.col[i * 3 + 2] = k;
@@ -342,6 +346,8 @@ function Car({
         lastHud.current = text;
         hud.current.textContent = text;
       }
+      // 수치판의 막대. 전체 폭이 100의 1.6배.
+      hud.current.parentElement?.style.setProperty("--p", `${Math.min(1, Math.max(0, x / BASE / 1.6)) * 100}%`);
     }
   });
 
@@ -451,7 +457,7 @@ function Car({
           <bufferAttribute attach="attributes-position" args={[spray.pos, 3]} />
           <bufferAttribute attach="attributes-color" args={[spray.col, 3]} />
         </bufferGeometry>
-        <pointsMaterial map={shared.glow} size={1.15} vertexColors transparent blending={THREE.AdditiveBlending} depthWrite={false} />
+        <pointsMaterial map={shared.glow} size={0.7} vertexColors transparent blending={THREE.AdditiveBlending} depthWrite={false} />
       </points>
     </>
   );
@@ -501,7 +507,160 @@ function Rain() {
   );
 }
 
-function Road({ shared }: { shared: Shared }) {
+const STOP_X = BASE + 2.9; // 정지선. 좋은 등급 차의 앞이 멈추는 자리 바로 앞.
+const CROSS_LEN = 4.6;
+
+/** 불 켜진 창이 흩어진 건물 벽. */
+function makeWindowTexture(seed: number) {
+  const rand = seeded(seed);
+  const c = document.createElement("canvas");
+  c.width = 64;
+  c.height = 128;
+  const g = c.getContext("2d")!;
+  g.fillStyle = "#000";
+  g.fillRect(0, 0, 64, 128);
+  const tones = ["#ffd9a0", "#ffe8c4", "#bcd2ff", "#ffc37a"];
+  for (let y = 0; y < 16; y++) {
+    for (let x = 0; x < 6; x++) {
+      const r = rand();
+      if (r < 0.58) continue;
+      g.globalAlpha = 0.35 + rand() * 0.65;
+      g.fillStyle = tones[Math.floor(rand() * tones.length)];
+      g.fillRect(x * 10.6 + 2.5, y * 8 + 2, 6, 4.4);
+    }
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.magFilter = THREE.NearestFilter;
+  return tex;
+}
+
+/** 1층 가게 유리. */
+function makeShopTexture() {
+  const c = document.createElement("canvas");
+  c.width = 128;
+  c.height = 64;
+  const g = c.getContext("2d")!;
+  const grad = g.createLinearGradient(0, 0, 0, 64);
+  grad.addColorStop(0, "#ffe2b0");
+  grad.addColorStop(1, "#c98a3c");
+  g.fillStyle = grad;
+  g.fillRect(0, 0, 128, 64);
+  g.fillStyle = "#0b0c0e";
+  for (let x = 0; x <= 128; x += 32) g.fillRect(x - 2, 0, 4, 64);
+  g.fillRect(0, 0, 128, 5);
+  g.fillRect(0, 54, 128, 10);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = THREE.RepeatWrapping;
+  return tex;
+}
+
+function makeSignTexture(text: string, color: string) {
+  const c = document.createElement("canvas");
+  c.width = 256;
+  c.height = 80;
+  const g = c.getContext("2d")!;
+  g.fillStyle = "#07080a";
+  g.fillRect(0, 0, 256, 80);
+  g.strokeStyle = color;
+  g.lineWidth = 4;
+  g.strokeRect(5, 5, 246, 70);
+  g.fillStyle = color;
+  g.font = '700 46px "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif';
+  g.textAlign = "center";
+  g.textBaseline = "middle";
+  g.fillText(text, 128, 43);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+const SIGNS: [string, string][] = [
+  ["타이어", "#ffd23c"],
+  ["24시", "#ff5a4a"],
+  ["카센터", "#7dffb0"],
+  ["편의점", "#ffffff"],
+  ["약국", "#7dffb0"],
+  ["분식", "#ff8a3c"],
+  ["세차", "#8fd4ff"],
+  ["커피", "#ffcf8f"],
+];
+
+type Building = { x: number; w: number; h: number; d: number; tex: number; sign: number | null };
+
+function layoutBuildings(from: number, to: number, seed: number, skip?: [number, number]) {
+  const rand = seeded(seed);
+  const list: Building[] = [];
+  let x = from;
+  while (x < to) {
+    const w = 8 + rand() * 7;
+    const b: Building = {
+      x: x + w / 2,
+      w: w - 0.5,
+      h: 11 + rand() * 22,
+      d: 9 + rand() * 4,
+      tex: Math.floor(rand() * 4),
+      sign: rand() < 0.75 ? Math.floor(rand() * SIGNS.length) : null,
+    };
+    if (!skip || b.x + w / 2 < skip[0] || b.x - w / 2 > skip[1]) list.push(b);
+    x += w;
+  }
+  return list;
+}
+
+function Signal({ clock, shared }: { clock: Clock; shared: Shared }) {
+  const lamps = useRef<(THREE.MeshBasicMaterial | null)[]>([]);
+  const glow = useRef<THREE.SpriteMaterial>(null);
+  const pool = useRef<THREE.MeshBasicMaterial>(null);
+  const colors = useMemo(() => ["#ff2a1a", "#ffb400", "#2bff8a"].map((c) => new THREE.Color(c)), []);
+  const off = useMemo(() => new THREE.Color("#141414"), []);
+
+  useFrame(() => {
+    // 초록으로 오다가 제동 직전에 노랑, 곧 빨강.
+    const t = clock.t;
+    const on = t < LEAD - 0.85 ? 2 : t < LEAD + 0.2 ? 1 : 0;
+    lamps.current.forEach((m, i) => m?.color.copy(i === on ? colors[i] : off));
+    glow.current?.color.copy(colors[on]);
+    pool.current?.color.copy(colors[on]);
+  });
+
+  // 가로형 신호등: 운전자가 볼 때 왼쪽부터 빨강, 노랑, 초록.
+  return (
+    <group position={[STOP_X + CROSS_LEN + 1.6, 0, -6.9]}>
+      <mesh position={[0, 3.3, 0]}>
+        <cylinderGeometry args={[0.11, 0.14, 6.6, 10]} />
+        <meshStandardMaterial color="#2a2d31" roughness={0.6} metalness={0.6} />
+      </mesh>
+      <mesh position={[0, 6.45, 3.6]}>
+        <boxGeometry args={[0.14, 0.14, 7.4]} />
+        <meshStandardMaterial color="#2a2d31" roughness={0.6} metalness={0.6} />
+      </mesh>
+      <group position={[-0.12, 6.05, 5.6]}>
+        <mesh>
+          <boxGeometry args={[0.3, 0.62, 1.9]} />
+          <meshStandardMaterial color="#0b0c0e" roughness={0.7} />
+        </mesh>
+        {[0.6, 0, -0.6].map((z, i) => (
+          <mesh key={i} position={[-0.16, 0, z]} rotation={[0, -Math.PI / 2, 0]}>
+            <circleGeometry args={[0.2, 20]} />
+            <meshBasicMaterial ref={(m) => { lamps.current[i] = m; }} color="#141414" toneMapped={false} />
+          </mesh>
+        ))}
+        <sprite position={[-0.5, 0, 0]} scale={[3.4, 3.4, 1]}>
+          <spriteMaterial ref={glow} map={shared.glow} blending={THREE.AdditiveBlending} depthWrite={false} opacity={0.8} />
+        </sprite>
+      </group>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[-5, 0.024, 6.4]}>
+        <planeGeometry args={[16, 11]} />
+        <meshBasicMaterial ref={pool} map={shared.glow} transparent opacity={0.2} blending={THREE.AdditiveBlending} depthWrite={false} />
+      </mesh>
+    </group>
+  );
+}
+
+function Road({ shared, clock, far }: { shared: Shared; clock: Clock; far: number }) {
   const length = ROAD_TO - ROAD_FROM;
   const center = (ROAD_TO + ROAD_FROM) / 2;
   // 젖은 노면: 거울 위에 반투명한 아스팔트를 덮어 흐릿하게 비치게 한다.
@@ -521,20 +680,86 @@ function Road({ shared }: { shared: Shared }) {
     mirror.dispose();
   }, [mirror]);
 
-  const lamps = useMemo(() => Array.from({ length: 12 }, (_, i) => -62 + i * 15), []);
-  const dashes = useMemo(() => Array.from({ length: 36 }, (_, i) => ROAD_FROM + 2 + i * 5), []);
+  const city = useMemo(() => {
+    const cross: [number, number] = [STOP_X + CROSS_LEN + 3, STOP_X + CROSS_LEN + 15];
+    return {
+      cross,
+      windows: [3, 17, 29, 41].map(makeWindowTexture),
+      shop: makeShopTexture(),
+      signs: SIGNS.map(([text, color]) => makeSignTexture(text, color)),
+      farSide: layoutBuildings(ROAD_FROM - 4, ROAD_TO, 5, cross),
+      // 카메라가 서는 쪽은 멈추는 자리 둘레를 비워 둔다.
+      nearSide: [...layoutBuildings(ROAD_FROM - 4, -20, 9), ...layoutBuildings(far + 30, ROAD_TO, 13)],
+    };
+  }, [far]);
+  useEffect(
+    () => () => {
+      city.windows.forEach((t) => t.dispose());
+      city.shop.dispose();
+      city.signs.forEach((t) => t.dispose());
+    },
+    [city],
+  );
+  const wallMaps = useMemo(() => {
+    const make = (b: Building) => {
+      const t = city.windows[b.tex].clone();
+      t.repeat.set(Math.max(1, Math.round(b.w / 5)), Math.max(1, Math.round(b.h / 12)));
+      t.needsUpdate = true;
+      return t;
+    };
+    return { far: city.farSide.map(make), near: city.nearSide.map(make) };
+  }, [city]);
+  useEffect(
+    () => () => {
+      wallMaps.far.forEach((t) => t.dispose());
+      wallMaps.near.forEach((t) => t.dispose());
+    },
+    [wallMaps],
+  );
+
+  const lamps = useMemo(() => Array.from({ length: 12 }, (_, i) => -62 + i * 15).filter((x) => x < city.cross[0] - 2 || x > city.cross[1] + 2), [city]);
+  const dashes = useMemo(() => Array.from({ length: 36 }, (_, i) => ROAD_FROM + 2 + i * 5).filter((x) => x < STOP_X - 3 || x > STOP_X + CROSS_LEN + 3), []);
+  const stripes = useMemo(() => Array.from({ length: 10 }, (_, i) => -4.95 + i * 1.1), []);
+
+  const block = (b: Building, i: number, side: 1 | -1, maps: THREE.Texture[]) => (
+    <group key={`${side}${i}`} position={[b.x, 0, side * (9.2 + b.d / 2)]}>
+      <mesh position={[0, b.h / 2, 0]}>
+        <boxGeometry args={[b.w, b.h, b.d]} />
+        <meshStandardMaterial color="#101216" roughness={0.75} metalness={0.2} emissive="#ffffff" emissiveMap={maps[i]} emissiveIntensity={0.85} />
+      </mesh>
+      {/* 1층 가게와 간판 */}
+      <mesh position={[0, 1.65, -side * (b.d / 2 + 0.03)]} rotation={[0, side === 1 ? Math.PI : 0, 0]}>
+        <planeGeometry args={[b.w - 0.8, 2.9]} />
+        <meshBasicMaterial map={city.shop} color="#6e5233" toneMapped={false} />
+      </mesh>
+      {b.sign === null ? null : (
+        <mesh position={[0, 4.1, -side * (b.d / 2 + 0.12)]} rotation={[0, side === 1 ? Math.PI : 0, 0]}>
+          <planeGeometry args={[Math.min(b.w - 1.5, 5.4), 1.5]} />
+          <meshBasicMaterial map={city.signs[b.sign]} color="#ffffff" toneMapped={false} />
+        </mesh>
+      )}
+    </group>
+  );
 
   return (
     <>
       <primitive object={mirror} />
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[center, 0.006, 0]}>
         <planeGeometry args={[length, 12]} />
-        <meshStandardMaterial color="#15181c" roughness={0.55} metalness={0.2} transparent opacity={0.8} />
+        <meshStandardMaterial color="#15181c" roughness={0.55} metalness={0.2} transparent opacity={0.78} />
       </mesh>
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[center, -0.02, 0]}>
-        <planeGeometry args={[length + 80, 160]} />
-        <meshStandardMaterial color="#07080a" roughness={1} />
+        <planeGeometry args={[length + 80, 200]} />
+        <meshStandardMaterial color="#050608" roughness={1} />
       </mesh>
+
+      {/* 인도 */}
+      {[-1, 1].map((side) => (
+        <mesh key={side} position={[center, 0.09, side * 7.6]}>
+          <boxGeometry args={[length, 0.18, 3.2]} />
+          <meshStandardMaterial color="#1d2024" roughness={0.6} metalness={0.25} />
+        </mesh>
+      ))}
 
       {dashes.map((x) => (
         <mesh key={x} rotation={[-Math.PI / 2, 0, 0]} position={[x, 0.012, 0]}>
@@ -542,20 +767,25 @@ function Road({ shared }: { shared: Shared }) {
           <meshBasicMaterial color="#d9d7d0" transparent opacity={0.55} />
         </mesh>
       ))}
-      {[-5.6, 5.6].map((z) => (
-        <mesh key={z} rotation={[-Math.PI / 2, 0, 0]} position={[center, 0.012, z]}>
-          <planeGeometry args={[length, 0.16]} />
-          <meshBasicMaterial color="#d9d7d0" transparent opacity={0.4} />
+
+      {/* 정지선과 횡단보도 */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[STOP_X, 0.014, 0]}>
+        <planeGeometry args={[0.5, 11.6]} />
+        <meshBasicMaterial color="#b9b7b1" />
+      </mesh>
+      {stripes.map((z) => (
+        <mesh key={z} rotation={[-Math.PI / 2, 0, 0]} position={[STOP_X + 1 + CROSS_LEN / 2, 0.013, z]}>
+          <planeGeometry args={[CROSS_LEN, 0.6]} />
+          <meshBasicMaterial color="#aeaca6" transparent opacity={0.8} />
         </mesh>
       ))}
+      <Signal clock={clock} shared={shared} />
 
-      {/* 건너편 가드레일과 가로등 */}
-      <mesh position={[center, 0.62, -6.6]}>
-        <boxGeometry args={[length, 0.28, 0.08]} />
-        <meshStandardMaterial color="#5b6168" roughness={0.45} metalness={0.8} />
-      </mesh>
+      {city.farSide.map((b, i) => block(b, i, -1, wallMaps.far))}
+      {city.nearSide.map((b, i) => block(b, i, 1, wallMaps.near))}
+
       {lamps.map((x) => (
-        <group key={x} position={[x, 0, -7]}>
+        <group key={x} position={[x, 0, -6.4]}>
           <mesh position={[0, 3.4, 0]}>
             <cylinderGeometry args={[0.07, 0.1, 6.8, 8]} />
             <meshStandardMaterial color="#2a2d31" roughness={0.6} metalness={0.6} />
@@ -566,14 +796,14 @@ function Road({ shared }: { shared: Shared }) {
           </mesh>
           <mesh position={[0, 6.66, 2.1]}>
             <boxGeometry args={[0.5, 0.08, 0.3]} />
-            <meshStandardMaterial color="#fff1d6" emissive="#ffd9a0" emissiveIntensity={5} />
+            <meshBasicMaterial color="#ffe0b0" toneMapped={false} />
           </mesh>
-          <sprite position={[0, 6.6, 2.1]} scale={[5.5, 5.5, 1]}>
-            <spriteMaterial map={shared.glow} color="#ffcf8f" blending={THREE.AdditiveBlending} depthWrite={false} opacity={0.75} />
+          <sprite position={[0, 6.6, 2.1]} scale={[5, 5, 1]}>
+            <spriteMaterial map={shared.glow} color="#ffcf8f" blending={THREE.AdditiveBlending} depthWrite={false} opacity={0.6} />
           </sprite>
           <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.02, 4.6]}>
             <planeGeometry args={[15, 10]} />
-            <meshBasicMaterial map={shared.glow} color="#ffc98a" transparent opacity={0.16} blending={THREE.AdditiveBlending} depthWrite={false} />
+            <meshBasicMaterial map={shared.glow} color="#ffc98a" transparent opacity={0.14} blending={THREE.AdditiveBlending} depthWrite={false} />
           </mesh>
         </group>
       ))}
@@ -581,51 +811,60 @@ function Road({ shared }: { shared: Shared }) {
   );
 }
 
-/** 제동 시작선, 좋은 등급 차가 멈추는 자리, 낮은 등급 차가 멈출 수 있는 구간. */
+/** 제동을 시작한 자리와, 낮은 등급 차가 멈출 수 있는 구간. */
 function Marks({ bandFrom, bandTo, open }: { bandFrom: number; bandTo: number; open: boolean }) {
-  const post = (x: number, z: number, color: string, key: string) => (
-    <group key={key} position={[x, 0, z]}>
-      <mesh position={[0, 0.55, 0]}>
-        <cylinderGeometry args={[0.035, 0.035, 1.1, 8]} />
-        <meshBasicMaterial color={color} />
+  const edge = (x: number, key: string) => (
+    <group key={key}>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[x, 0.021, LANE]}>
+        <planeGeometry args={[0.16, 3.6]} />
+        <meshBasicMaterial color="#ffd23c" toneMapped={false} />
+      </mesh>
+      <mesh position={[x, 0.6, LANE + 1.8]}>
+        <cylinderGeometry args={[0.035, 0.035, 1.2, 8]} />
+        <meshBasicMaterial color="#ffd23c" toneMapped={false} />
       </mesh>
     </group>
   );
   return (
     <>
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[2.2, 0.014, 0]}>
-        <planeGeometry args={[0.3, 9.6]} />
-        <meshBasicMaterial color="#ffffff" />
+        <planeGeometry args={[0.1, 11.6]} />
+        <meshBasicMaterial color="#ffffff" transparent opacity={0.35} />
       </mesh>
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[BASE + 2.2, 0.014, 0]}>
-        <planeGeometry args={[0.12, 9.6]} />
-        <meshBasicMaterial color="#eceae4" transparent opacity={0.7} />
-      </mesh>
-      {post(BASE + 2.2, -5.2, "#eceae4", "a1")}
       {bandTo > bandFrom ? (
         <>
-          <mesh rotation={[-Math.PI / 2, 0, 0]} position={[(bandFrom + bandTo) / 2 + 2.2, 0.018, LANE]}>
-            <planeGeometry args={[bandTo - bandFrom, 3.5]} />
-            <meshBasicMaterial color="#f2c230" transparent opacity={0.32} depthWrite={false} />
+          <mesh rotation={[-Math.PI / 2, 0, 0]} position={[(bandFrom + bandTo) / 2 + 2.2, 0.019, LANE]}>
+            <planeGeometry args={[bandTo - bandFrom, 3.6]} />
+            <meshBasicMaterial color="#f2c230" transparent opacity={0.34} depthWrite={false} />
           </mesh>
-          <mesh rotation={[-Math.PI / 2, 0, 0]} position={[bandFrom + 2.2, 0.02, LANE]}>
-            <planeGeometry args={[0.16, 3.5]} />
-            <meshBasicMaterial color="#f2c230" />
-          </mesh>
-          {post(bandFrom + 2.2, LANE + 1.75, "#f2c230", "b1")}
-          {open ? null : (
-            <>
-              <mesh rotation={[-Math.PI / 2, 0, 0]} position={[bandTo + 2.2, 0.02, LANE]}>
-                <planeGeometry args={[0.16, 3.5]} />
-                <meshBasicMaterial color="#f2c230" />
-              </mesh>
-              {post(bandTo + 2.2, LANE + 1.75, "#f2c230", "b2")}
-            </>
-          )}
+          {edge(bandFrom + 2.2, "from")}
+          {open ? null : edge(bandTo + 2.2, "to")}
         </>
       ) : null}
     </>
   );
+}
+
+/** 밝은 곳이 번져 보이게 한다(가로등, 간판, 신호등, 브레이크등). */
+function Effects() {
+  const gl = useThree((s) => s.gl);
+  const scene = useThree((s) => s.scene);
+  const camera = useThree((s) => s.camera);
+  const size = useThree((s) => s.size);
+  const composer = useMemo(() => {
+    const c = new EffectComposer(gl);
+    c.addPass(new RenderPass(scene, camera));
+    c.addPass(new UnrealBloomPass(new THREE.Vector2(256, 256), 0.5, 0.65, 0.9));
+    c.addPass(new OutputPass());
+    return c;
+  }, [gl, scene, camera]);
+  useEffect(() => {
+    composer.setPixelRatio(gl.getPixelRatio());
+    composer.setSize(size.width, size.height);
+  }, [composer, gl, size]);
+  useEffect(() => () => composer.dispose(), [composer]);
+  useFrame(() => composer.render(), 1);
+  return null;
 }
 
 function Timeline({ clock, runId, loopAfter }: { clock: Clock; runId: number; loopAfter: number | null }) {
@@ -700,8 +939,8 @@ function Camera({
     const shake = t >= LEAD && u < 1 ? (1 - u) * 0.035 : 0;
 
     // 따라가는 자리 → 전체를 보는 자리
-    tmpPos.set(lead - 7.5, 1.55, 8.4).lerp(new THREE.Vector3(center - 3, fit * 0.26, fit * 0.97), k);
-    tmpTarget.set(lead + 3.5, 0.85, 0).lerp(new THREE.Vector3(center, 0.6, 0), k);
+    tmpPos.set(lead - 10.5, 2.6, 4.2).lerp(new THREE.Vector3(center - 3, fit * 0.26, fit * 0.97), k);
+    tmpTarget.set(lead + 9, 1.2, -2.6).lerp(new THREE.Vector3(center, 0.6, 0), k);
     tmpPos.y += Math.sin(t * 47) * shake;
     tmpPos.x += Math.sin(t * 31) * shake;
     cam.position.copy(tmpPos);
@@ -762,20 +1001,21 @@ export default function StopScene({ min, max, view, runId, hudA, hudB, finalB, l
   );
 
   return (
-    <Canvas dpr={[1, 1.75]} camera={{ fov: 46, near: 0.1, far: 260 }} gl={{ antialias: true }}>
+    <Canvas dpr={[1, 1.5]} camera={{ fov: 46, near: 0.1, far: 260 }} gl={{ antialias: true }}>
       <color attach="background" args={["#0a0c10"]} />
-      <fog attach="fog" args={["#0a0c10", 38, 120]} />
+      <fog attach="fog" args={["#0a0c10", 45, 150]} />
       <hemisphereLight args={["#7f93b0", "#0b0c0f", 0.7]} />
       <directionalLight position={[-12, 16, 10]} intensity={1.3} color="#c7d6f2" />
       <directionalLight position={[20, 8, -12]} intensity={0.9} color="#ffcf8f" />
 
       <Timeline clock={clock} runId={runId} loopAfter={loop ? LEAD + stopTime(worseStop) + 4.5 : null} />
       <Camera view={view} far={far} clock={clock} distA={BASE} distB={worseStop} shift={shift} />
-      <Road shared={shared} />
+      <Road shared={shared} clock={clock} far={far} />
       <Marks bandFrom={bandFrom} bandTo={bandTo} open={max === null} />
       <Car paint="#e9eaec" lane={-LANE} distance={BASE} clock={clock} shared={shared} hud={hudA} />
       <Car paint="#f2c230" lane={LANE} distance={worseStop} clock={clock} shared={shared} hud={hudB} finalText={finalB} />
       <Rain />
+      <Effects />
     </Canvas>
   );
 }

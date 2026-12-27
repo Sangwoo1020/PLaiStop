@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Barlow_Condensed, Gothic_A1 } from "next/font/google";
 import Link from "next/link";
 import { SITE } from "@/lib/site";
 import "./globals.css";
@@ -10,13 +11,17 @@ export const metadata: Metadata = {
   openGraph: { siteName: SITE.name, locale: "ko_KR", type: "website" },
 };
 
+const kr = Gothic_A1({ weight: ["400", "500", "700", "900"], subsets: ["latin"], variable: "--font-kr", display: "swap" });
+const num = Barlow_Condensed({ weight: ["600", "700"], subsets: ["latin"], variable: "--font-num", display: "swap" });
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="ko">
+    <html lang="ko" className={`${kr.variable} ${num.variable}`}>
       <body>
         <header className="site-head">
           <div className="wrap">
             <Link href="/" className="site-name">
+              <span className="mark" aria-hidden="true" />
               {SITE.name}
             </Link>
             <nav>
