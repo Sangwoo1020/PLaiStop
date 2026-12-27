@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { StopFigure } from "@/components/StopFigure";
-import { StopStage } from "@/components/StopStage";
+import { HeroStage } from "@/components/HeroStage";
 import { SizeForm } from "@/components/SizeForm";
 import { Source } from "@/components/Source";
 import { getMeta, getSizes } from "@/lib/api";
@@ -19,32 +19,36 @@ export default async function Home() {
 
   return (
     <>
-      <h1>AI가 추천한 타이어, 빗길에서 어디서 멈출까요</h1>
-      <p className="lead">타이어 옆면의 숫자를 넣으면 공식 젖은 노면 등급으로 비교합니다.</p>
-      <SizeForm />
-
-      <StopStage
+      <HeroStage
         min={0.13}
         max={0.4}
         better="젖은 노면 2등급 타이어"
         worse="4등급 타이어"
-        note="예시입니다. 같은 선에서 제동하면 4등급 타이어는 2등급보다 약 13~40% 더 가서 멈출 수 있습니다. 길이는 비율만 나타냅니다."
+        note="예시입니다. 규격을 넣으면 실제 타이어로 비교합니다."
+        loop
+        fallback={
+          <StopFigure
+            verdict={{ kind: "different", better: "a", worse: "b", minPercent: 13, maxPercent: 40 }}
+            better="젖은 노면 2등급 타이어"
+            worse="4등급 타이어"
+          />
+        }
       >
-        <StopFigure
-          verdict={{ kind: "different", better: "a", worse: "b", minPercent: 13, maxPercent: 40 }}
-          better="젖은 노면 2등급 타이어"
-          worse="4등급 타이어"
-        />
-      </StopStage>
-
-      <h2>자주 찾는 규격</h2>
-      <ul className="chips">
-        {common.map((label) => (
-          <li key={label}>
-            <Link href={`/size/${label.replace("/", "-")}`}>{label}</Link>
-          </li>
-        ))}
-      </ul>
+        <h1>
+          AI가 추천한 타이어,
+          <br />
+          <em>빗길에서 어디서 멈출까요</em>
+        </h1>
+        <p className="lead">타이어 옆면의 숫자를 넣으면 공식 젖은 노면 등급으로 비교합니다.</p>
+        <SizeForm />
+        <ul className="chips">
+          {common.map((label) => (
+            <li key={label}>
+              <Link href={`/size/${label.replace("/", "-")}`}>{label}</Link>
+            </li>
+          ))}
+        </ul>
+      </HeroStage>
 
       {meta?.top ? (
         <>

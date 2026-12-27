@@ -5,7 +5,7 @@ import { Claims } from "@/components/Claims";
 import { CopyLink } from "@/components/CopyLink";
 import { Source } from "@/components/Source";
 import { StopFigure } from "@/components/StopFigure";
-import { StopStage } from "@/components/StopStage";
+import { HeroStage } from "@/components/HeroStage";
 import { getCompare, getRegions, type CompareResponse, type Region } from "@/lib/api";
 import { genrank, gradeText, josa, topicCount } from "@/lib/format";
 import { parseTireSize, sizeLabel, sizeSlug } from "@/lib/tireSize";
@@ -87,7 +87,7 @@ export default async function ComparePage(props: Props) {
   const claims = [...data.a.claims, ...data.b.claims];
   const answers = data.topics.answers ?? 0;
 
-  return (
+  const head = (
     <>
       <p className="note">
         <Link href={`/size/${sizeSlug(size)}`}>{sizeLabel(size)} 목록으로</Link>
@@ -102,25 +102,30 @@ export default async function ComparePage(props: Props) {
       ) : null}
       <p className="verdict">{s.main}</p>
       {s.tail ? <p className="verdict"><strong>{s.tail}</strong></p> : null}
+    </>
+  );
 
-      {v.kind === "different" ? (
-        <StopStage
-          min={v.minPercent / 100}
-          max={v.maxPercent === null ? null : v.maxPercent / 100}
+  return (
+    <>
+      {v.kind === "different" || v.kind === "same" ? (
+        <HeroStage
+          min={v.kind === "different" ? v.minPercent / 100 : 0}
+          max={v.kind === "different" ? (v.maxPercent === null ? null : v.maxPercent / 100) : 0}
           better={better.name}
           worse={worse.name}
+          compact
+          note={
+            v.kind === "same"
+              ? "같은 등급이라 같은 자리에 세웠습니다."
+              : "노란 차는 띠의 가운데에 세웠지만, 실제로는 띠 안 어디서든 멈출 수 있습니다."
+          }
+          fallback={<StopFigure verdict={v} better={better.name} worse={worse.name} />}
         >
-          <StopFigure verdict={v} better={better.name} worse={worse.name} />
-        </StopStage>
-      ) : v.kind === "same" ? (
-        <StopStage
-          min={0}
-          max={0}
-          better={data.a.name}
-          worse={data.b.name}
-          note="두 타이어는 같은 등급이라 같은 자리에 세웠습니다. 같은 등급 안에서 누가 먼저 멈추는지는 이 자료로 알 수 없습니다."
-        />
-      ) : null}
+          {head}
+        </HeroStage>
+      ) : (
+        head
+      )}
 
       <ul className="pair">
         {[data.a, data.b].map((t) => (

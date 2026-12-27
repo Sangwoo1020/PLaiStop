@@ -20,6 +20,10 @@ export type SceneProps = {
   hudB?: RefObject<HTMLElement | null>;
   /** 낮은 등급 차가 멈춘 뒤 적을 글(구간). */
   finalB?: string;
+  /** 끝나면 잠시 뒤 처음부터 다시 재생한다. */
+  loop?: boolean;
+  /** 장면을 화면 오른쪽으로 미는 비율(왼쪽에 글이 얹힐 때). */
+  shift?: number;
 };
 
 // 길이는 비율만 뜻한다. 좋은 등급 차의 제동거리를 BASE로 둔다.
@@ -566,7 +570,7 @@ function Marks({ bandFrom, bandTo, open }: { bandFrom: number; bandTo: number; o
   );
 }
 
-function Timeline({ clock, runId }: { clock: Clock; runId: number }) {
+function Timeline({ clock, runId, loopAfter }: { clock: Clock; runId: number; loopAfter: number | null }) {
   const started = useRef<number | null>(null);
   useEffect(() => {
     started.current = null;
@@ -574,6 +578,10 @@ function Timeline({ clock, runId }: { clock: Clock; runId: number }) {
   useFrame((state) => {
     if (started.current === null) started.current = state.clock.elapsedTime;
     clock.t = state.clock.elapsedTime - started.current;
+    if (loopAfter !== null && clock.t > loopAfter) {
+      started.current = state.clock.elapsedTime;
+      clock.t = 0;
+    }
   });
   return null;
 }
@@ -583,8 +591,9 @@ const tmpTarget = new THREE.Vector3();
 
 /** 달려올 때는 차 옆 낮은 자리에서 따라가고, 제동하는 동안 물러나 멈춘 자리 전체를 보여 준다. */
 function Camera({
-  view, far, clock, distA, distB,
-}: { view: "side" | "top"; far: number; clock: Clock; distA: number; distB: number }) {
+  view, far, clock, distA, distB, shift,
+}: { view: "side" | "top"; far: number; clock: Clock; distA: number; distB: number; shift: number }) {
+  const offsetKey = useRef("");
   const env = useThree((s) => s.gl);
   const scene = useThree((s) => s.scene);
 
@@ -602,7 +611,15 @@ function Camera({
 
   useFrame((state) => {
     const cam = state.camera as THREE.PerspectiveCamera;
-    const aspect = state.size.width / state.size.height;
+    const { width, height } = state.size;
+    const key = `${width}x${height}:${shift}`;
+    if (key !== offsetKey.current) {
+      offsetKey.current = key;
+      if (shift > 0) cam.setViewOffset(width, height, -width * shift, 0, width, height);
+      else cam.clearViewOffset();
+    }
+    // 밀어낸 만큼 쓸 수 있는 폭이 줄어든다.
+    const aspect = (width / height) * (1 - 2 * shift);
     const fitFor = (from: number) => {
       const span = far - from + 3;
       return { center: (far + from) / 2, fit: span / 2 / (Math.tan((cam.fov * Math.PI) / 360) * aspect) };
@@ -635,7 +652,7 @@ function Camera({
   return null;
 }
 
-export default function StopScene({ min, max, view, runId, hudA, hudB, finalB }: SceneProps) {
+export default function StopScene({ min, max, view, runId, hudA, hudB, finalB, loop, shift = 0 }: SceneProps) {
   // min과 max가 모두 0이면 같은 등급: 띠 없이 같은 자리에 세운다.
   const same = min === 0 && max === 0;
   const bandFrom = BASE * (1 + min);
@@ -664,8 +681,8 @@ export default function StopScene({ min, max, view, runId, hudA, hudB, finalB }:
       <directionalLight position={[-12, 16, 10]} intensity={1.3} color="#c7d6f2" />
       <directionalLight position={[20, 8, -12]} intensity={0.9} color="#ffcf8f" />
 
-      <Timeline clock={clock} runId={runId} />
-      <Camera view={view} far={far} clock={clock} distA={BASE} distB={worseStop} />
+      <Timeline clock={clock} runId={runId} loopAfter={loop ? LEAD + stopTime(worseStop) + 4.5 : null} />
+      <Camera view={view} far={far} clock={clock} distA={BASE} distB={worseStop} shift={shift} />
       <Road shared={shared} />
       <Marks bandFrom={bandFrom} bandTo={bandTo} open={max === null} />
       <Car paint="#e9eaec" lane={-LANE} distance={BASE} clock={clock} shared={shared} hud={hudA} />
