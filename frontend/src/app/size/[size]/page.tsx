@@ -59,7 +59,7 @@ export default async function SizePage({ params }: Props) {
   if (!data) {
     return (
       <>
-        <h1>{label}</h1>
+        <h1 className="plate">{label}</h1>
         <p className="error" role="alert">
           지금 등급 자료를 불러오지 못했습니다. 잠시 뒤 다시 열어 주세요.
         </p>
@@ -70,7 +70,7 @@ export default async function SizePage({ params }: Props) {
   if (data.tires.length === 0) {
     return (
       <>
-        <h1>{label}</h1>
+        <h1 className="plate">{label}</h1>
         <p className="lead">
           이 규격으로 등록된 AI 추천 타이어의 공식 등급 자료가 없습니다. 옆면의 숫자를 다시 확인하거나 다른 규격을 넣어 보세요.
         </p>
@@ -87,7 +87,7 @@ export default async function SizePage({ params }: Props) {
 
   return (
     <>
-      <h1>{label}</h1>
+      <h1 className="plate">{label}</h1>
       <p className="lead">{summary(label, data.tires)}</p>
 
       <form action="/go/compare" method="get" id="list">
@@ -110,6 +110,11 @@ export default async function SizePage({ params }: Props) {
                     </label>
                     <span className="tire-grade">
                       <span className="grade-label">젖은 노면</span> <strong>{gradeText(t.wetGrades)}</strong>
+                      <span className="meter" aria-hidden="true">
+                        {[1, 2, 3, 4].map((g) => (
+                          <i key={g} className={t.wetGrades?.includes(g) ? "on" : undefined} />
+                        ))}
+                      </span>
                       {(t.wetGrades?.length ?? 0) > 1 ? <span className="grade-note">제품에 따라 다름</span> : null}
                     </span>
                     <span className="tire-meta">

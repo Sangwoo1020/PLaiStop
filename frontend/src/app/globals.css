@@ -289,3 +289,24 @@ td { font-variant-numeric: tabular-nums; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 .hero-inner { grid-template-columns: minmax(0, 54%) 1fr 340px; }
 .hero-panel { background: rgba(10,12,16,.82); }
+
+/* 하위 화면 */
+main.wrap { padding-top: 56px; }
+h1.plate { font-family: var(--font-num), var(--font-kr); font-size: clamp(64px, 13vw, 120px); line-height: .95; letter-spacing: 0; margin-bottom: 20px; }
+.meter { display: inline-flex; gap: 3px; margin-left: 12px; vertical-align: middle; }
+.meter i { width: 9px; height: 22px; background: rgba(236,234,228,.12); border-radius: 1px; }
+.meter i.on { background: var(--sign); }
+.tire-grade { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+.grade-note { flex-basis: 100%; }
+.bar-cell { position: relative; width: 58%; }
+.bar { display: inline-block; height: 10px; min-width: 2px; background: rgba(236,234,228,.5); border-radius: 2px; vertical-align: middle; margin-right: 10px; max-width: calc(100% - 70px); }
+.bar-num { font-family: var(--font-num), sans-serif; font-size: 18px; vertical-align: middle; }
+tr.hot td { color: var(--sign); font-weight: 700; }
+tr.hot .bar { background: var(--sign); }
+ul.ranked { counter-reset: rank; }
+ul.ranked li { counter-increment: rank; position: relative; padding-left: 56px; padding-top: 14px; padding-bottom: 14px; }
+ul.ranked li::before { content: counter(rank, decimal-leading-zero); position: absolute; left: 0; top: 10px; font-family: var(--font-num), sans-serif; font-size: 30px; line-height: 1.1; color: rgba(236,234,228,.3); }
+ul.ranked li:nth-child(-n+3)::before { color: var(--sign); }
+ul.plain li a { font-weight: 700; font-size: 17px; text-decoration: none; }
+ul.plain li a:hover { color: var(--sign); }
+.hero { margin-top: -56px; }

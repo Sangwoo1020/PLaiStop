@@ -48,9 +48,12 @@ export default async function QuestionsPage() {
         </thead>
         <tbody>
           {topics.items.map((t) => (
-            <tr key={t.key}>
+            <tr key={t.key} className={t.key === "label" ? "hot" : undefined}>
               <td>{t.label}</td>
-              <td>{t.mentioned} / {answers}</td>
+              <td className="bar-cell">
+                <span className="bar" style={{ width: `${answers ? (t.mentioned / answers) * 100 : 0}%` }} />
+                <span className="bar-num">{t.mentioned} / {answers}</span>
+              </td>
             </tr>
           ))}
         </tbody>

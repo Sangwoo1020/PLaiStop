@@ -47,7 +47,7 @@ export default async function RegionShopsPage({ params }: Props) {
       {r.shops.length > 0 && r.question ? (
         <>
           <p className="lead">“{r.question.text}”에 AI 서비스 {r.question.answers}곳이 답한 전문점입니다. 여러 AI가 함께 말한 곳부터 적었습니다.</p>
-          <ul className="plain">
+          <ul className="plain ranked">
             {r.shops.map((s) => (
               <li key={s.slug}>
                 <a href={genrank.entity(s.slug)}>{s.name}</a>
@@ -60,7 +60,7 @@ export default async function RegionShopsPage({ params }: Props) {
       ) : (
         <>
           <p className="lead">이 지역의 답변을 아직 받아 오지 못했습니다. 대신 전국에서 AI가 많이 말한 타이어 전문점을 보여 드립니다.</p>
-          <ul className="plain">
+          <ul className="plain ranked">
             {national?.shops.map((s) => (
               <li key={s.slug}>
                 <a href={genrank.entity(s.slug)}>{s.name}</a>

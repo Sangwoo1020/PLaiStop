@@ -36,7 +36,7 @@ export default async function ShopsPage() {
       <Source href={`${genrank.home}/ko-kr/r`} label="지역 지수" />
 
       <h2>전국에서 AI가 많이 말한 타이어 전문점</h2>
-      <ul className="plain">
+      <ul className="plain ranked">
         {national.shops.map((s) => (
           <li key={s.slug}>
             <a href={genrank.entity(s.slug)}>{s.name}</a>
