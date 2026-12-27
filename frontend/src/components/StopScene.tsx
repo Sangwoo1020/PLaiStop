@@ -3,8 +3,10 @@
 /* eslint-disable react-hooks/immutability -- three.js 객체와 입자 버퍼는 매 프레임 직접 고쳐 쓰는 것이 정상이다 */
 
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { useEffect, useMemo, useRef, type RefObject } from "react";
+import { useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import * as THREE from "three";
+import { DRACOLoader } from "three/examples/jsm/loaders/DRACOLoader.js";
+import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { Reflector } from "three/examples/jsm/objects/Reflector.js";
 
@@ -152,6 +154,9 @@ function makeCarGeometry() {
 }
 
 type Shared = {
+  /** 내려받은 차 모델. 받기 전이나 실패하면 null이고, 그동안은 코드로 만든 차를 쓴다. */
+  model: THREE.Object3D | null;
+  ao: THREE.Texture | null;
   glow: THREE.Texture;
   beam: THREE.Texture;
   car: ReturnType<typeof makeCarGeometry>;
@@ -180,6 +185,46 @@ function Wheel({ x, z, spin }: { x: number; z: number; spin: (g: THREE.Group | n
   );
 }
 
+type Rig = { root: THREE.Object3D; wheels: THREE.Object3D[]; brake: THREE.MeshStandardMaterial | null };
+
+/** 차 모델을 한 대분 복제해 도장색을 입히고, 바퀴와 브레이크등을 찾아 둔다. 모델은 +z가 앞이라 +x로 돌린다. */
+function makeRig(model: THREE.Object3D, ao: THREE.Texture | null, paint: string): Rig {
+  const root = model.clone(true);
+  const bodyPaint = new THREE.MeshPhysicalMaterial({ color: paint, metalness: 0.9, roughness: 0.42, clearcoat: 1, clearcoatRoughness: 0.04 });
+  const details = new THREE.MeshStandardMaterial({ color: "#d9dce0", metalness: 1, roughness: 0.4 });
+  const glass = new THREE.MeshPhysicalMaterial({ color: "#0c1014", metalness: 0.3, roughness: 0, transmission: 0.6, transparent: true, opacity: 0.75 });
+  const set = (name: string, material: THREE.Material) => {
+    const o = root.getObjectByName(name) as THREE.Mesh | undefined;
+    if (o) o.material = material;
+  };
+  set("body", bodyPaint);
+  for (const n of ["rim_fl", "rim_fr", "rim_rr", "rim_rl", "trim"]) set(n, details);
+  set("glass", glass);
+
+  let brake: THREE.MeshStandardMaterial | null = null;
+  const red = root.getObjectByName("lights_red") as THREE.Mesh | undefined;
+  if (red && red.material instanceof THREE.MeshStandardMaterial) {
+    brake = red.material.clone();
+    brake.emissive = new THREE.Color("#ff1a0d");
+    red.material = brake;
+  }
+  if (ao) {
+    const shadow = new THREE.Mesh(
+      new THREE.PlaneGeometry(0.655 * 4, 1.3 * 4),
+      new THREE.MeshBasicMaterial({ map: ao, blending: THREE.MultiplyBlending, toneMapped: false, transparent: true, premultipliedAlpha: true, depthWrite: false }),
+    );
+    shadow.rotation.x = -Math.PI / 2;
+    shadow.position.y = 0.022;
+    shadow.renderOrder = 2;
+    root.add(shadow);
+  }
+  const wheels = ["wheel_fl", "wheel_fr", "wheel_rl", "wheel_rr"]
+    .map((n) => root.getObjectByName(n))
+    .filter((o): o is THREE.Object3D => Boolean(o));
+  root.rotation.y = Math.PI / 2;
+  return { root, wheels, brake };
+}
+
 const SPRAY_COUNT = 900;
 
 function Car({
@@ -201,6 +246,7 @@ function Car({
   const trails = useRef<(THREE.Mesh | null)[]>([]);
   const points = useRef<THREE.Points>(null);
   const lastHud = useRef("");
+  const rig = useMemo(() => (shared.model ? makeRig(shared.model, shared.ao, paint) : null), [shared.model, shared.ao, paint]);
 
   const spray = useMemo(
     () => ({
@@ -225,6 +271,7 @@ function Car({
 
     if (group.current) group.current.position.x = x;
     for (const w of wheels.current) if (w) w.rotation.z = -x / WHEEL_R;
+    if (rig) for (const w of rig.wheels) w.rotation.x = x / 0.34;
 
     // 제동하면 앞이 숙고, 멈추는 순간 뒤로 한 번 흔들린다.
     if (body.current) {
@@ -234,6 +281,7 @@ function Car({
     }
     const lamp = t >= LEAD ? 1 : 0;
     if (tail.current) tail.current.emissiveIntensity = 1.2 + lamp * 7;
+    if (rig?.brake) rig.brake.emissiveIntensity = 0.6 + lamp * 6;
     if (tailGlow.current) tailGlow.current.opacity = 0.25 + lamp * 0.65;
 
     // 제동을 시작한 선부터 지나온 자리에 남는 물길.
@@ -301,6 +349,10 @@ function Car({
     <>
       <group ref={group} position={[-LEAD * SPEED, 0, lane]}>
         <group ref={body}>
+          {rig ? (
+            <primitive object={rig.root} />
+          ) : (
+            <>
           <mesh geometry={shared.car.body}>
             <meshPhysicalMaterial color={paint} metalness={0.55} roughness={0.32} clearcoat={1} clearcoatRoughness={0.08} />
           </mesh>
@@ -345,6 +397,8 @@ function Car({
             <boxGeometry args={[0.06, 0.06, 1.56]} />
             <meshStandardMaterial ref={tail} color="#3a0606" emissive="#ff1a0d" emissiveIntensity={1.2} />
           </mesh>
+            </>
+          )}
           <sprite position={[-2.35, 0.88, 0]} scale={[2.6, 1.1, 1]}>
             <spriteMaterial ref={tailGlow} map={shared.glow} color="#ff2a14" blending={THREE.AdditiveBlending} depthWrite={false} opacity={0.25} />
           </sprite>
@@ -355,7 +409,9 @@ function Car({
           ))}
         </group>
 
-        {[
+        {rig ? null : (
+          <>
+            {[
           [WHEEL_X, WHEEL_Z],
           [WHEEL_X, -WHEEL_Z],
           [-WHEEL_X, WHEEL_Z],
@@ -363,13 +419,15 @@ function Car({
         ].map(([wx, wz], i) => (
           <Wheel key={i} x={wx} z={wz} spin={(g) => { wheels.current[i] = g; }} />
         ))}
+          </>
+        )}
 
         {/* 젖은 노면에 비치는 전조등과 후미등 */}
         <mesh rotation={[-Math.PI / 2, 0, 0]} position={[8.2, 0.03, 0]}>
           <planeGeometry args={[12, 4.2]} />
           <meshBasicMaterial map={shared.beam} color="#cfdcff" transparent opacity={0.3} blending={THREE.AdditiveBlending} depthWrite={false} />
         </mesh>
-        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.02, 0]}>
+        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.02, 0]} visible={!rig}>
           <planeGeometry args={[7.4, 3.6]} />
           <meshBasicMaterial map={shared.glow} color="#000000" transparent opacity={0.85} depthWrite={false} />
         </mesh>
@@ -661,16 +719,46 @@ export default function StopScene({ min, max, view, runId, hudA, hudB, finalB, l
   const far = (same ? BASE * 1.25 : bandTo) + 5;
 
   const clock = useMemo<Clock>(() => ({ t: 0 }), []);
-  const shared = useMemo<Shared>(() => ({ glow: makeGlowTexture(), beam: makeBeamTexture(), car: makeCarGeometry() }), []);
+  const base = useMemo(() => ({ glow: makeGlowTexture(), beam: makeBeamTexture(), car: makeCarGeometry() }), []);
+  const [loaded, setLoaded] = useState<{ model: THREE.Object3D; ao: THREE.Texture | null } | null>(null);
+  useEffect(() => {
+    let alive = true;
+    const draco = new DRACOLoader().setDecoderPath("/draco/");
+    const loader = new GLTFLoader().setDRACOLoader(draco);
+    loader.load(
+      "/models/ferrari.glb",
+      (gltf) => {
+        const model = gltf.scene.children[0];
+        new THREE.TextureLoader().load(
+          "/models/ferrari_ao.png",
+          (ao) => alive && setLoaded({ model, ao }),
+          undefined,
+          () => alive && setLoaded({ model, ao: null }),
+        );
+      },
+      undefined,
+      () => {
+        // 받지 못하면 코드로 만든 차를 그대로 쓴다.
+      },
+    );
+    return () => {
+      alive = false;
+      draco.dispose();
+    };
+  }, []);
+  const shared = useMemo<Shared>(
+    () => ({ ...base, model: loaded?.model ?? null, ao: loaded?.ao ?? null }),
+    [base, loaded],
+  );
   useEffect(
     () => () => {
-      shared.glow.dispose();
-      shared.beam.dispose();
-      shared.car.body.dispose();
-      shared.car.cabin.dispose();
-      shared.car.roof.dispose();
+      base.glow.dispose();
+      base.beam.dispose();
+      base.car.body.dispose();
+      base.car.cabin.dispose();
+      base.car.roof.dispose();
     },
-    [shared],
+    [base],
   );
 
   return (

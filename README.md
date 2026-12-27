@@ -123,6 +123,11 @@ cd frontend && npm run lint && npm run build
 - 겨울용 타이어는 공식 자료가 거의 없어 비교에서 뺐습니다.
 - AI 답변의 주제는 낱말로 세므로, 돌려 말한 경우를 놓칠 수 있습니다. 낱말 목록은 `/method`에 공개합니다.
 
+## 외부 자료
+
+- 3D 차 모델: three.js 예제의 `ferrari.glb`, “Ferrari 458 Italia” by vicent091036 (Sketchfab). `frontend/public/models/`
+- 모델 압축 해제기: three.js가 배포하는 Draco 디코더. `frontend/public/draco/`
+
 ## AI 도구 사용
 
 주제 선정, 기획, 코드, 문서, 대조표 작성에 AI 코딩 도구(Claude Code)를 썼습니다. 방향과 최종 판단은 사람이 했습니다. AI가 만든 대조표는 틀릴 수 있으므로 표 전체와 잇지 않은 이유를 공개합니다.

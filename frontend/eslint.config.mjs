@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // three.js가 배포하는 모델 압축 해제기(외부 코드).
+    "public/draco/**",
   ]),
 ]);
 
