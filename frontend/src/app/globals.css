@@ -149,3 +149,5 @@ code { font-size: 13px; background: var(--asphalt-2); padding: 1px 5px; border-r
   border: 1px solid var(--line); border-radius: 4px; font: inherit; font-size: 14px; cursor: pointer;
 }
 .stage-controls button:hover { border-color: var(--sign); color: var(--sign); }
+
+@media (min-width: 700px) { .stage-canvas { height: 380px; } }

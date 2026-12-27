@@ -112,6 +112,14 @@ export default async function ComparePage(props: Props) {
         >
           <StopFigure verdict={v} better={better.name} worse={worse.name} />
         </StopStage>
+      ) : v.kind === "same" ? (
+        <StopStage
+          min={0}
+          max={0}
+          better={data.a.name}
+          worse={data.b.name}
+          note="두 타이어는 같은 등급이라 같은 자리에 세웠습니다. 같은 등급 안에서 누가 먼저 멈추는지는 이 자료로 알 수 없습니다."
+        />
       ) : null}
 
       <ul className="pair">

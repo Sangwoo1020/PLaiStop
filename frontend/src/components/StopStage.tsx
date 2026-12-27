@@ -21,8 +21,8 @@ function canUseWebGL() {
  * 움직임 줄이기 설정이거나 WebGL을 쓸 수 없으면 정지 그림을 그대로 둔다.
  */
 export function StopStage({
-  min, max, better, worse, children,
-}: { min: number; max: number | null; better: string; worse: string; children: ReactNode }) {
+  min, max, better, worse, note, children,
+}: { min: number; max: number | null; better: string; worse: string; note?: string; children?: ReactNode }) {
   const box = useRef<HTMLDivElement>(null);
   const [mode, setMode] = useState<"figure" | "scene">("figure");
   // 서버와 첫 그리기에서는 false, 브라우저에서 확인한 뒤 실제 값.
@@ -47,7 +47,8 @@ export function StopStage({
     return () => observer.disconnect();
   }, [supported]);
 
-  const label = max === null ? `적어도 약 ${Math.round(min * 100)}% 더 김` : `약 ${Math.round(min * 100)}~${Math.round(max * 100)}% 더 김`;
+  const same = min === 0 && max === 0;
+  const label = same ? "같은 자리" : max === null ? `적어도 약 ${Math.round(min * 100)}% 더 김` : `약 ${Math.round(min * 100)}~${Math.round(max * 100)}% 더 김`;
 
   return (
     <div className="stage" ref={box}>
@@ -58,12 +59,14 @@ export function StopStage({
           </div>
           <ul className="stage-legend">
             <li><span className="swatch" style={{ background: "#eceae4" }} /> {better}</li>
-            <li><span className="swatch" style={{ background: "#f2c230" }} /> {worse}: 노란 띠 안에서 멈춤 ({label})</li>
+            <li><span className="swatch" style={{ background: "#f2c230" }} /> {worse}{same ? "" : `: 노란 띠 안에서 멈춤 (${label})`}</li>
           </ul>
-          <p className="stage-note">길이는 비율만 나타냅니다. 노란 차는 띠의 가운데에 세웠지만, 실제로는 띠 안 어디서든 멈출 수 있습니다.</p>
+          <p className="stage-note">
+            {note ?? "길이는 비율만 나타냅니다. 노란 차는 띠의 가운데에 세웠지만, 실제로는 띠 안 어디서든 멈출 수 있습니다."}
+          </p>
         </>
       ) : (
-        children
+        children ?? <p className="stage-note">{note}</p>
       )}
       {supported ? (
         <div className="stage-controls">
@@ -73,7 +76,7 @@ export function StopStage({
               <button type="button" onClick={() => setView((v) => (v === "side" ? "top" : "side"))}>
                 {view === "side" ? "위에서 보기" : "옆에서 보기"}
               </button>
-              <button type="button" onClick={() => setMode("figure")}>그림으로 보기</button>
+              {children ? <button type="button" onClick={() => setMode("figure")}>그림으로 보기</button> : null}
             </>
           ) : (
             <button type="button" onClick={() => { setMode("scene"); setRunId((n) => n + 1); }}>움직이는 장면으로 보기</button>

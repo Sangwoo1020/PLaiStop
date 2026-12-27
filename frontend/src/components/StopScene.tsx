@@ -127,9 +127,11 @@ function Camera({ view, far }: { view: "side" | "top"; far: number }) {
 
 export default function StopScene({ min, max, view, runId }: SceneProps) {
   const bandFrom = BASE * (1 + min);
-  const bandTo = BASE * (1 + (max ?? Math.max(min + 0.25, OPEN_CAP)));
+  // min과 max가 모두 0이면 같은 등급: 띠 없이 같은 자리에 세운다.
+  const same = min === 0 && max === 0;
+  const bandTo = same ? BASE : BASE * (1 + (max ?? Math.max(min + 0.25, OPEN_CAP)));
   const worseStop = (bandFrom + bandTo) / 2;
-  const far = bandTo + 3;
+  const far = (same ? BASE * 1.3 : bandTo) + 3;
 
   return (
     <Canvas dpr={[1, 1.5]} camera={{ fov: 50, near: 0.1, far: 120 }} gl={{ antialias: true }}>
@@ -165,6 +167,8 @@ export default function StopScene({ min, max, view, runId }: SceneProps) {
         <planeGeometry args={[0.1, 8.4]} />
         <meshBasicMaterial color="#eceae4" transparent opacity={0.55} />
       </mesh>
+      {bandTo > bandFrom ? (
+        <>
       {/* 낮은 등급 차가 멈출 수 있는 구간 */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[(bandFrom + bandTo) / 2, 0.014, LANE]}>
         <planeGeometry args={[bandTo - bandFrom, 3.2]} />
@@ -180,6 +184,9 @@ export default function StopScene({ min, max, view, runId }: SceneProps) {
           <meshBasicMaterial color="#f2c230" />
         </mesh>
       )}
+
+        </>
+      ) : null}
 
       <Car color="#eceae4" lane={-LANE} distance={BASE} runId={runId} />
       <Car color="#f2c230" lane={LANE} distance={worseStop} runId={runId} />
