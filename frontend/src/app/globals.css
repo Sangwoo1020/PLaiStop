@@ -310,3 +310,5 @@ ul.ranked li:nth-child(-n+3)::before { color: var(--sign); }
 ul.plain li a { font-weight: 700; font-size: 17px; text-decoration: none; }
 ul.plain li a:hover { color: var(--sign); }
 .hero { margin-top: -56px; }
+.site-name, .site-head nav a { white-space: nowrap; }
+@media (max-width: 480px) { .site-head nav { gap: 14px; } .site-head nav a { font-size: 13px; } .site-name { font-size: 16px; gap: 8px; } }
