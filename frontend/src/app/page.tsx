@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { StopFigure } from "@/components/StopFigure";
 import { HeroStage } from "@/components/HeroStage";
+import { TireStory } from "@/components/TireStory";
 import { SizeForm } from "@/components/SizeForm";
 import { Source } from "@/components/Source";
 import { getMeta, getSizes } from "@/lib/api";
@@ -12,6 +13,9 @@ import { COMMON_SIZES } from "@/lib/site";
 export const instant = false;
 
 export const metadata: Metadata = { alternates: { canonical: "/" } };
+
+/** 타이어 장면 옆면에 새기는 규격. 설명용 예시다. */
+const EXAMPLE = "225/55R17";
 
 export default async function Home() {
   const [meta, sizes] = await Promise.all([getMeta().catch(() => null), getSizes().catch(() => null)]);
@@ -56,45 +60,64 @@ export default async function Home() {
         </ul>
       </HeroStage>
 
-      {meta && answers > 0 ? (
-        <section className="statement">
-          <p className="kicker">이번 주 AI가 한 말</p>
-          <ViewTransition name="answers-count" share="morph" default="none">
-            <p className="big-num">
-              <b data-count>{topicCount(meta.topics, "label")}</b>
-              <span>/<i data-count>{answers}</i></span>
+      <TireStory label={EXAMPLE}>
+        <section className="tire-step">
+          <p className="kicker">타이어 옆면의 숫자</p>
+          <p className="size-read" aria-label={EXAMPLE}>
+            <b>225</b>/<b>55</b>R<b>17</b>
+          </p>
+          <dl className="size-parts">
+            <div><dt>225</dt><dd>단면 폭, 밀리미터</dd></div>
+            <div><dt>55</dt><dd>편평비: 폭에 대한 옆면 높이의 비율(%)</dd></div>
+            <div><dt>R</dt><dd>레이디얼 구조</dd></div>
+            <div><dt>17</dt><dd>맞는 휠의 지름, 인치</dd></div>
+          </dl>
+          <p className="statement-text">
+            같은 이름의 타이어도 이 숫자에 따라 공식 등급이 다릅니다. 그래서 규격부터 맞추고 비교합니다.
+          </p>
+          <Link className="arrow" href={`/size/${EXAMPLE.replace("/", "-")}`}>{EXAMPLE} 타이어 보기</Link>
+        </section>
+
+        {meta && answers > 0 ? (
+          <section className="tire-step">
+            <p className="kicker">이번 주 AI가 한 말</p>
+            <ViewTransition name="answers-count" share="morph" default="none">
+              <p className="big-num">
+                <b data-count>{topicCount(meta.topics, "label")}</b>
+                <span>/<i data-count>{answers}</i></span>
+              </p>
+            </ViewTransition>
+            <p className="statement-text">
+              타이어를 묻는 질문의 AI 답변 {answers}편 가운데 <strong>{topicCount(meta.topics, "wet")}편이 젖은 노면을 말했습니다.</strong>{" "}
+              그런데 그 말을 확인할 수 있는 효율등급을 알려 준 답변은 {topicCount(meta.topics, "label")}편입니다.
             </p>
-          </ViewTransition>
-          <p className="statement-text">
-            타이어를 묻는 질문의 AI 답변 {answers}편 가운데 <strong>{topicCount(meta.topics, "wet")}편이 젖은 노면을 말했습니다.</strong>{" "}
-            그런데 그 말을 확인할 수 있는 효율등급을 알려 준 답변은 {topicCount(meta.topics, "label")}편입니다.
-          </p>
-          <Link className="arrow" href="/question">AI가 한 말과 공식 등급 나란히 보기</Link>
-        </section>
-      ) : null}
+            <Link className="arrow" href="/question">AI가 한 말과 공식 등급 나란히 보기</Link>
+          </section>
+        ) : null}
 
-      {meta?.top ? (
-        <section className="statement">
-          <p className="kicker">이번 주 AI 추천 1위</p>
+        {meta?.top ? (
+          <section className="tire-step">
+            <p className="kicker">이번 주 AI 추천 1위</p>
+            <p className="statement-title">
+              <Link href={`/tire/${meta.top.slug}`}>{meta.top.name}</Link>
+            </p>
+            <p className="statement-text">
+              공식 젖은 노면 등급은 {countsText(meta.top)}입니다. AI 추천 순위는 AI가 답변에서 언급한 기록이고, 등급은 시험으로 매긴
+              값입니다. 둘은 서로 다른 이야기를 합니다.
+            </p>
+            <Source week={meta.week} href={genrank.category("products-vehicles-tires")} label="타이어 순위" kea={meta.keaAsOf} />
+          </section>
+        ) : null}
+
+        <section className="tire-step">
+          <p className="kicker">타이어를 골랐다면</p>
           <p className="statement-title">
-            <Link href={`/tire/${meta.top.slug}`}>{meta.top.name}</Link>
+            <Link href="/shops">어디서 교체할까</Link>
           </p>
-          <p className="statement-text">
-            공식 젖은 노면 등급은 {countsText(meta.top)}입니다. AI 추천 순위는 AI가 답변에서 언급한 기록이고, 등급은 시험으로 매긴
-            값입니다. 둘은 서로 다른 이야기를 합니다.
-          </p>
-          <Source week={meta.week} href={genrank.category("products-vehicles-tires")} label="타이어 순위" kea={meta.keaAsOf} />
+          <p className="statement-text">지역마다 AI가 추천한 타이어 전문점을 GenRank.com 지역 지수로 보여 줍니다.</p>
+          <Link className="arrow" href="/shops">지역별 타이어 전문점 보기</Link>
         </section>
-      ) : null}
-
-      <section className="statement">
-        <p className="kicker">타이어를 골랐다면</p>
-        <p className="statement-title">
-          <Link href="/shops">어디서 교체할까</Link>
-        </p>
-        <p className="statement-text">지역마다 AI가 추천한 타이어 전문점을 GenRank.com 지역 지수로 보여 줍니다.</p>
-        <Link className="arrow" href="/shops">지역별 타이어 전문점 보기</Link>
-      </section>
+      </TireStory>
     </>
   );
 }

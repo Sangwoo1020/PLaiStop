@@ -1,0 +1,481 @@
+"use client";
+
+/* eslint-disable react-hooks/immutability -- three.js 객체와 버퍼는 매 프레임 직접 고쳐 쓴다. */
+
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
+import { useEffect, useMemo, useRef, type RefObject } from "react";
+import * as THREE from "three";
+import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
+
+/** 타이어 단면을 이루는 점의 수: 옆면, 접지면, 반대쪽 옆면. 그림(텍스처)의 세로 띠가 이 비율을 따른다. */
+const SIDE = 12;
+const TREAD = 40;
+const TOTAL = SIDE * 2 + TREAD;
+const RADIUS = 1;
+const HALF_W = 0.3;
+const GROUND = -RADIUS;
+
+/** 단면: 림 쪽 비드에서 옆면을 지나 접지면을 건너 반대쪽 비드까지. 접지면에는 세로 홈 네 줄. */
+function makeProfile() {
+  const pts: THREE.Vector2[] = [];
+  const side = (k: number, sign: number) => {
+    // k: 0(비드) → 1(어깨)
+    const r = 0.6 + (0.965 - 0.6) * k;
+    const bulge = Math.sin(Math.PI * Math.min(1, k * 1.08)) * 0.045;
+    const y = sign * (HALF_W - 0.035 + bulge + (k > 0.86 ? -(k - 0.86) * 0.25 : 0));
+    return new THREE.Vector2(r, y);
+  };
+  for (let i = 0; i < SIDE; i++) pts.push(side(i / (SIDE - 1), -1));
+  const grooves = [-0.155, -0.052, 0.052, 0.155];
+  for (let i = 0; i < TREAD; i++) {
+    const y = -HALF_W + 0.04 + ((HALF_W - 0.04) * 2 * i) / (TREAD - 1);
+    const crown = RADIUS - Math.pow(Math.abs(y) / HALF_W, 2.4) * 0.03;
+    const inGroove = grooves.some((g) => Math.abs(y - g) < 0.017);
+    pts.push(new THREE.Vector2(inGroove ? crown - 0.05 : crown, y));
+  }
+  for (let i = SIDE - 1; i >= 0; i--) pts.push(side(i / (SIDE - 1), 1));
+  return pts;
+}
+
+/**
+ * 타이어 겉면 그림. 가로는 둘레 한 바퀴, 세로는 단면을 따라간다.
+ * 밝을수록 도드라지게 쓰이므로(요철), 옆면 글자는 밝게, 가로 홈은 어둡게 그린다.
+ * glow에는 규격 글자만 따로 그려 빛나게 한다.
+ */
+function makeTireTextures(label: string) {
+  const W = 4096;
+  const H = 1024;
+  const base = document.createElement("canvas");
+  const glow = document.createElement("canvas");
+  base.width = glow.width = W;
+  base.height = glow.height = H;
+  const c = base.getContext("2d")!;
+  const g = glow.getContext("2d")!;
+  c.fillStyle = "#3a3a3d";
+  c.fillRect(0, 0, W, H);
+  g.fillStyle = "#000";
+  g.fillRect(0, 0, W, H);
+
+  const sideH = (H * (SIDE - 1)) / (TOTAL - 1);
+  const treadTop = (H * SIDE) / (TOTAL - 1);
+  const treadH = (H * (TREAD - 1)) / (TOTAL - 1);
+
+  // 접지면: 비스듬한 가로 홈(사이프). 가운데는 촘촘하게, 어깨는 굵게.
+  c.fillStyle = "#4a4a4e";
+  c.fillRect(0, treadTop, W, treadH);
+  c.strokeStyle = "#0c0c0d";
+  const blocks = 72;
+  for (let i = 0; i < blocks; i++) {
+    const x = (W * i) / blocks;
+    c.lineWidth = 9;
+    c.beginPath();
+    c.moveTo(x, treadTop);
+    c.lineTo(x + 26, treadTop + treadH * 0.2);
+    c.stroke();
+    c.beginPath();
+    c.moveTo(x + 26, treadTop + treadH * 0.8);
+    c.lineTo(x, treadTop + treadH);
+    c.stroke();
+    c.lineWidth = 4;
+    for (const [a, b] of [[0.26, 0.47], [0.53, 0.74]]) {
+      c.beginPath();
+      c.moveTo(x + 8, treadTop + treadH * a);
+      c.lineTo(x + 34, treadTop + treadH * b);
+      c.stroke();
+      c.beginPath();
+      c.moveTo(x + 8 + W / blocks / 2, treadTop + treadH * a);
+      c.lineTo(x + 34 + W / blocks / 2, treadTop + treadH * b);
+      c.stroke();
+    }
+  }
+
+  // 옆면: 규격 글자 세 번, 사이에 작은 글자. 두 옆면 모두 바깥에서 바로 읽히게 한쪽은 뒤집어 그린다.
+  const drawSide = (ctx: CanvasRenderingContext2D, top: number, flip: boolean, glowOnly: boolean) => {
+    ctx.save();
+    ctx.translate(0, top + sideH / 2);
+    if (flip) ctx.scale(-1, -1);
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    for (let i = 0; i < 3; i++) {
+      const x = (flip ? -1 : 1) * ((W * (i + 0.5)) / 3);
+      ctx.save();
+      ctx.translate(x, 6);
+      ctx.scale(0.8, 1);
+      ctx.font = `700 ${Math.round(sideH * 0.56)}px "Barlow Condensed", "Arial Narrow", Arial, sans-serif`;
+      ctx.fillStyle = glowOnly ? "#f2c230" : "#e8e8e8";
+      ctx.fillText(label, 0, 0);
+      ctx.restore();
+      if (!glowOnly) {
+        const x2 = (flip ? -1 : 1) * ((W * i) / 3 + (i === 0 ? W / 3 : 0)) ;
+        ctx.save();
+        ctx.translate(x2, 10);
+        ctx.scale(0.8, 1);
+        ctx.font = `600 ${Math.round(sideH * 0.2)}px Arial, sans-serif`;
+        ctx.fillStyle = "#8d8d90";
+        ctx.fillText("RADIAL  ·  TUBELESS", 0, 0);
+        ctx.restore();
+      }
+    }
+    ctx.restore();
+    if (!glowOnly) {
+      // 림 보호 턱과 어깨 쪽 가는 줄
+      ctx.fillStyle = "#58585c";
+      ctx.fillRect(0, top + (flip ? sideH - 14 : 8), W, 6);
+      ctx.fillRect(0, top + (flip ? 8 : sideH - 14), W, 3);
+    }
+  };
+  // 글자 윗부분이 바깥(접지면 쪽)을 향하게.
+  drawSide(c, 0, true, false);
+  drawSide(c, H - sideH, false, false);
+  drawSide(g, 0, true, true);
+  drawSide(g, H - sideH, false, true);
+
+  const make = (canvas: HTMLCanvasElement, color: boolean) => {
+    const t = new THREE.CanvasTexture(canvas);
+    t.wrapS = THREE.RepeatWrapping;
+    t.anisotropy = 8;
+    if (color) t.colorSpace = THREE.SRGBColorSpace;
+    return t;
+  };
+  return { map: make(base, true), bump: make(base, false), glow: make(glow, true) };
+}
+
+/** 젖은 길: 거친 아스팔트 무늬와 차선. 타이어가 구르는 만큼 뒤로 흐른다. */
+function makeRoadTexture() {
+  const canvas = document.createElement("canvas");
+  canvas.width = 1024;
+  canvas.height = 512;
+  const c = canvas.getContext("2d")!;
+  c.fillStyle = "#0b0d10";
+  c.fillRect(0, 0, 1024, 512);
+  let seed = 7;
+  const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  for (let i = 0; i < 2600; i++) {
+    const v = 14 + Math.floor(rnd() * 22);
+    c.fillStyle = `rgb(${v},${v + 1},${v + 3})`;
+    c.fillRect(rnd() * 1024, rnd() * 512, 1 + rnd() * 3, 1 + rnd() * 2);
+  }
+  c.fillStyle = "#b9b7b1";
+  c.fillRect(60, 96, 420, 14);
+  c.fillStyle = "#c9a227";
+  c.fillRect(0, 404, 1024, 9);
+  const t = new THREE.CanvasTexture(canvas);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.repeat.set(5, 2.5);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 8;
+  return t;
+}
+
+function makeDropTexture() {
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = 64;
+  const c = canvas.getContext("2d")!;
+  const grad = c.createRadialGradient(32, 32, 0, 32, 32, 32);
+  grad.addColorStop(0, "rgba(255,255,255,1)");
+  grad.addColorStop(0.4, "rgba(255,255,255,.35)");
+  grad.addColorStop(1, "rgba(255,255,255,0)");
+  c.fillStyle = grad;
+  c.fillRect(0, 0, 64, 64);
+  return new THREE.CanvasTexture(canvas);
+}
+
+/** 스크롤 구간마다의 카메라 자리, 구르는 빠르기, 규격 글자 밝기. */
+const STAGES = [
+  // 옆면: 규격 글자를 정면에서
+  { pos: [0.25, 0.2, 3.9], look: [0, 0.05, 0], spin: 0.28, glow: 1.5 },
+  // 접지면: 낮은 자리에서 다가오는 타이어와 물
+  { pos: [3.3, -0.5, 1.5], look: [0, -0.35, 0], spin: 7.5, glow: 0.25 },
+  // 비스듬히: 달리는 모습
+  { pos: [2.5, 0.75, 3.3], look: [0, -0.1, 0], spin: 5.2, glow: 0.6 },
+  // 위에서: 휠과 타이어 전체
+  { pos: [-1.5, 2.3, 3.1], look: [0, -0.1, 0], spin: 0.7, glow: 1.0 },
+] as const;
+
+type Flow = { p: number; angle: number; speed: number };
+
+function useProgress(track: RefObject<HTMLElement | null>, flow: Flow) {
+  useFrame(() => {
+    const el = track.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    const span = Math.max(1, rect.height - window.innerHeight);
+    flow.p = Math.min(1, Math.max(0, -rect.top / span));
+  });
+}
+
+function stageMix(p: number) {
+  const f = p * (STAGES.length - 1);
+  const i = Math.min(STAGES.length - 2, Math.floor(f));
+  const k = f - i;
+  // 구간 가운데에서는 머물고, 경계 근처에서만 넘어간다.
+  const e = Math.min(1, Math.max(0, (k - 0.3) / 0.4));
+  return { a: STAGES[i], b: STAGES[i + 1], k: e * e * (3 - 2 * e) };
+}
+
+const SPOKES = 5;
+
+function Wheel({ flow, label }: { flow: Flow; label: string }) {
+  const spin = useRef<THREE.Group>(null);
+  const rubber = useRef<THREE.MeshPhysicalMaterial>(null);
+  const tex = useMemo(() => makeTireTextures(label), [label]);
+  const geo = useMemo(() => {
+    const tire = new THREE.LatheGeometry(makeProfile(), 128);
+    const barrel = new THREE.CylinderGeometry(0.6, 0.6, HALF_W * 2 - 0.08, 64, 1, true);
+    const lip = new THREE.TorusGeometry(0.6, 0.022, 12, 96);
+    const hub = new THREE.CylinderGeometry(0.13, 0.15, 0.1, 32);
+    const spoke = new THREE.BoxGeometry(0.47, 0.05, 0.075);
+    const disc = new THREE.CylinderGeometry(0.43, 0.43, 0.03, 48);
+    const caliper = new THREE.BoxGeometry(0.13, 0.11, 0.26);
+    return { tire, barrel, lip, hub, spoke, disc, caliper };
+  }, []);
+  useEffect(
+    () => () => {
+      Object.values(geo).forEach((x) => x.dispose());
+      Object.values(tex).forEach((x) => x.dispose());
+    },
+    [geo, tex],
+  );
+
+  useFrame((_, dt) => {
+    const { a, b, k } = stageMix(flow.p);
+    const want = a.spin + (b.spin - a.spin) * k;
+    flow.speed += (want - flow.speed) * (1 - Math.exp(-dt * 3));
+    flow.angle += flow.speed * dt;
+    if (spin.current) spin.current.rotation.y = flow.angle;
+    if (rubber.current) {
+      const glow = a.glow + (b.glow - a.glow) * k;
+      rubber.current.emissiveIntensity += (glow - rubber.current.emissiveIntensity) * (1 - Math.exp(-dt * 4));
+    }
+  });
+
+  const metal = <meshStandardMaterial color="#c4c8ce" metalness={1} roughness={0.22} />;
+  return (
+    // 회전축(Y)을 화면 쪽(Z)으로 눕힌다. 오른쪽(+X)으로 굴러간다.
+    <group rotation={[Math.PI / 2, 0, 0]}>
+      <group ref={spin}>
+        <mesh geometry={geo.tire}>
+          <meshPhysicalMaterial
+            ref={rubber}
+            map={tex.map}
+            bumpMap={tex.bump}
+            bumpScale={2.2}
+            emissiveMap={tex.glow}
+            emissive="#ffffff"
+            emissiveIntensity={1}
+            color="#57575b"
+            roughness={0.62}
+            metalness={0}
+            clearcoat={0.5}
+            clearcoatRoughness={0.35}
+          />
+        </mesh>
+        <mesh geometry={geo.barrel}>
+          <meshStandardMaterial color="#1b1d21" metalness={0.9} roughness={0.45} side={THREE.DoubleSide} />
+        </mesh>
+        {[-1, 1].map((s) => (
+          <mesh key={s} geometry={geo.lip} position={[0, s * (HALF_W - 0.045), 0]} rotation={[Math.PI / 2, 0, 0]}>
+            {metal}
+          </mesh>
+        ))}
+        {[-1, 1].map((s) => (
+          <group key={s} position={[0, s * (HALF_W - 0.09), 0]}>
+            <mesh geometry={geo.hub}>{metal}</mesh>
+            {Array.from({ length: SPOKES }, (_, i) => (
+              <group key={i} rotation={[0, (Math.PI * 2 * i) / SPOKES, 0]}>
+                {[-1, 1].map((side) => (
+                  <mesh key={side} geometry={geo.spoke} position={[0.36, 0, side * 0.062]} rotation={[0, side * 0.1, 0]}>
+                    {metal}
+                  </mesh>
+                ))}
+              </group>
+            ))}
+          </group>
+        ))}
+        <mesh geometry={geo.disc}>
+          <meshStandardMaterial color="#6d7178" metalness={1} roughness={0.38} />
+        </mesh>
+      </group>
+      {/* 브레이크 캘리퍼는 돌지 않는다 */}
+      <mesh geometry={geo.caliper} position={[-0.4, 0, 0]}>
+        <meshStandardMaterial color="#f2c230" metalness={0.3} roughness={0.4} />
+      </mesh>
+    </group>
+  );
+}
+
+function Road({ flow }: { flow: Flow }) {
+  const tex = useMemo(() => makeRoadTexture(), []);
+  useEffect(() => () => tex.dispose(), [tex]);
+  useFrame(() => {
+    // 타이어가 구른 길이만큼 길이 뒤로 흐른다. 길 그림 한 장이 8만큼의 길이다.
+    tex.offset.x = (flow.angle * RADIUS) / 8;
+  });
+  return (
+    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, GROUND, 0]}>
+      <planeGeometry args={[40, 20]} />
+      <meshStandardMaterial map={tex} roughness={0.16} metalness={0.55} envMapIntensity={1.6} />
+    </mesh>
+  );
+}
+
+const DROPS = 520;
+
+/** 접지면 뒤로 튀는 물. 빠르게 구를수록 많이, 멀리 튄다. */
+function Spray({ flow }: { flow: Flow }) {
+  const points = useRef<THREE.Points>(null);
+  const sprite = useMemo(() => makeDropTexture(), []);
+  const state = useMemo(
+    () => ({
+      pos: new Float32Array(DROPS * 3),
+      col: new Float32Array(DROPS * 3),
+      vel: new Float32Array(DROPS * 3),
+      life: new Float32Array(DROPS),
+      span: new Float32Array(DROPS).fill(1),
+      next: 0,
+      owed: 0,
+    }),
+    [],
+  );
+  useEffect(() => () => sprite.dispose(), [sprite]);
+
+  useFrame((_, rawDt) => {
+    const dt = Math.min(rawDt, 0.05);
+    const s = state;
+    const power = Math.min(1, Math.max(0, (flow.speed - 1.2) / 5));
+    s.owed += power * 420 * dt;
+    while (s.owed >= 1) {
+      s.owed -= 1;
+      const i = s.next;
+      s.next = (s.next + 1) % DROPS;
+      const back = Math.random() < 0.72;
+      s.pos[i * 3] = back ? -0.12 - Math.random() * 0.2 : 0.1 + Math.random() * 0.15;
+      s.pos[i * 3 + 1] = GROUND + 0.03;
+      s.pos[i * 3 + 2] = (Math.random() - 0.5) * HALF_W * 2.2;
+      const v = 1.6 + Math.random() * 3.2 * power;
+      s.vel[i * 3] = back ? -v * (0.7 + Math.random() * 0.6) : v * 0.25;
+      s.vel[i * 3 + 1] = (back ? 0.9 : 0.4) * v * (0.4 + Math.random() * 0.8);
+      s.vel[i * 3 + 2] = (Math.random() - 0.5) * (back ? 1.1 : 2.6);
+      s.span[i] = s.life[i] = 0.5 + Math.random() * 0.6;
+    }
+    for (let i = 0; i < DROPS; i++) {
+      if (s.life[i] <= 0) {
+        s.col[i * 3] = s.col[i * 3 + 1] = s.col[i * 3 + 2] = 0;
+        continue;
+      }
+      s.life[i] -= dt;
+      s.vel[i * 3 + 1] -= 6.5 * dt;
+      s.pos[i * 3] += s.vel[i * 3] * dt;
+      s.pos[i * 3 + 1] = Math.max(GROUND + 0.01, s.pos[i * 3 + 1] + s.vel[i * 3 + 1] * dt);
+      s.pos[i * 3 + 2] += s.vel[i * 3 + 2] * dt;
+      const k = Math.max(0, s.life[i] / s.span[i]) * 0.34;
+      s.col[i * 3] = k * 0.82;
+      s.col[i * 3 + 1] = k * 0.9;
+      s.col[i * 3 + 2] = k;
+    }
+    const geom = points.current?.geometry;
+    if (geom) {
+      geom.attributes.position.needsUpdate = true;
+      geom.attributes.color.needsUpdate = true;
+    }
+  });
+
+  return (
+    <points ref={points} frustumCulled={false}>
+      <bufferGeometry>
+        <bufferAttribute attach="attributes-position" args={[state.pos, 3]} />
+        <bufferAttribute attach="attributes-color" args={[state.col, 3]} />
+      </bufferGeometry>
+      <pointsMaterial
+        map={sprite}
+        size={0.16}
+        vertexColors
+        transparent
+        depthWrite={false}
+        blending={THREE.AdditiveBlending}
+        sizeAttenuation
+      />
+    </points>
+  );
+}
+
+const tmpPos = new THREE.Vector3();
+const tmpLook = new THREE.Vector3();
+const look = new THREE.Vector3(0, 0, 0);
+
+function Rig({ flow, wide }: { flow: Flow; wide: boolean }) {
+  const { camera, gl, scene, size } = useThree();
+  const first = useRef(true);
+
+  useEffect(() => {
+    const pmrem = new THREE.PMREMGenerator(gl);
+    const tex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+    scene.environment = tex;
+    scene.environmentIntensity = 0.55;
+    return () => {
+      scene.environment = null;
+      tex.dispose();
+      pmrem.dispose();
+    };
+  }, [gl, scene]);
+
+  useEffect(() => {
+    const cam = camera as THREE.PerspectiveCamera;
+    // 넓은 화면에서는 글이 왼쪽에 있으므로 타이어를 오른쪽으로, 좁은 화면에서는 위쪽으로 민다.
+    if (wide) cam.setViewOffset(size.width, size.height, -size.width * 0.22, 0, size.width, size.height);
+    else cam.setViewOffset(size.width, size.height, 0, size.height * 0.25, size.width, size.height);
+    cam.updateProjectionMatrix();
+  }, [camera, size, wide]);
+
+  useFrame((state, dt) => {
+    const { a, b, k } = stageMix(flow.p);
+    // 세로로 긴 화면에서는 타이어가 다 들어오도록 물러난다.
+    const back = Math.max(1, 0.82 / (size.width / size.height)) * (wide ? 1 : 1.2);
+    tmpPos.set(a.pos[0], a.pos[1], a.pos[2]).lerp(look.set(b.pos[0], b.pos[1], b.pos[2]), k).multiplyScalar(back);
+    // 가만히 있어도 조금씩 떠다닌다.
+    const t = state.clock.elapsedTime;
+    tmpPos.x += Math.sin(t * 0.5) * 0.09;
+    tmpPos.y += Math.sin(t * 0.37) * 0.05;
+    tmpPos.y = Math.max(GROUND + 0.3, tmpPos.y);
+    tmpLook.set(a.look[0], a.look[1], a.look[2]).lerp(look.set(b.look[0], b.look[1], b.look[2]), k);
+    const ease = first.current ? 1 : 1 - Math.exp(-dt * 3.2);
+    first.current = false;
+    camera.position.lerp(tmpPos, ease);
+    camera.lookAt(tmpLook);
+  });
+  return null;
+}
+
+/**
+ * 스크롤에 따라 구르고 돌아가는 타이어. track(이 장면이 따라가는 구역)이 화면을 지나는 정도에 맞춰
+ * 옆면 글자 → 접지면과 물 → 달리는 모습 → 위에서 본 모습으로 넘어간다.
+ */
+export default function TireScene({
+  track, label, active, wide,
+}: { track: RefObject<HTMLElement | null>; label: string; active: boolean; wide: boolean }) {
+  const flow = useMemo<Flow>(() => ({ p: 0, angle: 0, speed: 0.3 }), []);
+  return (
+    <Canvas
+      dpr={[1, 1.6]}
+      frameloop={active ? "always" : "never"}
+      camera={{ fov: 34, near: 0.1, far: 60, position: [0.25, 0.2, 3.9] }}
+      gl={{ antialias: true, alpha: true }}
+    >
+      <Progress track={track} flow={flow} />
+      <Rig flow={flow} wide={wide} />
+      <fog attach="fog" args={["#0a0c10", 7, 19]} />
+      <ambientLight intensity={0.25} />
+      <directionalLight position={[3, 5, 4]} intensity={2.4} color="#dfe8ff" />
+      <pointLight position={[-3.5, 0.6, 2.5]} intensity={26} color="#f2c230" distance={12} />
+      <pointLight position={[2.5, -0.4, -3]} intensity={18} color="#9fc0ff" distance={12} />
+      <Wheel flow={flow} label={label} />
+      <Road flow={flow} />
+      <Spray flow={flow} />
+    </Canvas>
+  );
+}
+
+function Progress({ track, flow }: { track: RefObject<HTMLElement | null>; flow: Flow }) {
+  useProgress(track, flow);
+  return null;
+}

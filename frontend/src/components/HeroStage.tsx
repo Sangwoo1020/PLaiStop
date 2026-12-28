@@ -11,7 +11,7 @@ const never = () => () => {};
 let animateCache: boolean | null = null;
 
 /** 3D를 그릴 수 있고, 움직임 줄이기 설정이 아닐 때만 장면을 켠다. 확인은 한 번만 한다(확인할 때마다 그래픽 자원을 하나씩 쓰기 때문). */
-function canAnimate() {
+export function canAnimate() {
   if (animateCache !== null) return animateCache;
   animateCache = false;
   if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {

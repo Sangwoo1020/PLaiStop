@@ -404,3 +404,25 @@ body::before {
   .hero-copy > *, .hero-panel, .bar, .meter i.on, h2::before, .statement::before, body::before, .shown, .scroll-line { animation: none !important; }
   .scroll-line { display: none; }
 }
+
+/* ───── 스크롤을 따라 구르는 타이어 ───── */
+.tire-story { position: relative; width: 100vw; margin-left: calc(50% - 50vw); background: #07090c; }
+.tire-canvas { position: sticky; top: 0; height: 100svh; margin-bottom: -100svh; }
+.tire-canvas::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, rgba(7,9,12,.9) 0%, rgba(7,9,12,.45) 36%, rgba(7,9,12,0) 60%), linear-gradient(0deg, #0a0c10 0%, rgba(10,12,16,0) 14%, rgba(10,12,16,0) 88%, #0a0c10 100%); }
+.tire-steps { position: relative; z-index: 1; max-width: 1320px; margin: 0 auto; padding: 0 44px; pointer-events: none; }
+.tire-step { min-height: 100svh; max-width: 46%; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; }
+.tire-step > * { pointer-events: auto; }
+.tire-story.flat .tire-step { min-height: 0; max-width: 760px; padding: 72px 0 8px; }
+.size-read { font-family: var(--font-num), sans-serif; font-weight: 700; font-size: clamp(64px, 9.5vw, 150px); line-height: .9; margin: 0 0 26px; color: rgba(236,234,228,.35); letter-spacing: 0; }
+.size-read b { color: var(--sign); font-weight: 700; }
+.size-parts { margin: 0 0 22px; width: 100%; max-width: 30em; border-top: 1px solid rgba(236,234,228,.14); }
+.size-parts div { display: flex; align-items: baseline; gap: 18px; padding: 11px 0; border-bottom: 1px solid rgba(236,234,228,.14); }
+.size-parts dt { font-family: var(--font-num), sans-serif; font-size: 28px; font-weight: 700; color: var(--sign); width: 64px; flex: none; }
+.size-parts dd { margin: 0; color: rgba(236,234,228,.82); }
+@media (max-width: 999px) {
+  .tire-canvas::after { background: linear-gradient(0deg, #07090c 0%, rgba(7,9,12,.92) 38%, rgba(7,9,12,0) 62%); }
+  .tire-steps { padding: 0 20px; }
+  .tire-step { max-width: none; justify-content: flex-end; padding-bottom: 7svh; }
+  .size-parts div { padding: 8px 0; }
+  .size-parts dt { font-size: 22px; width: 48px; }
+}
