@@ -1,3 +1,4 @@
+import { ViewTransition } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -43,7 +44,9 @@ export default async function TirePage({ params }: Props) {
   return (
     <>
       <p className="note">{m.season}용 타이어</p>
-      <h1>{m.name}</h1>
+      <ViewTransition name={`tire-${m.slug}`} share="morph" default="none">
+        <h1>{m.name}</h1>
+      </ViewTransition>
       <p className="lead">
         {m.rank && m.genrankSlug ? (
           <>
@@ -65,7 +68,13 @@ export default async function TirePage({ params }: Props) {
           <tbody>
             {m.sizes.map((s) => (
               <tr key={s.size}>
-                <td><Link href={`/size/${s.size.replace("/", "-")}`}>{s.size}</Link></td>
+                <td>
+                  <Link href={`/size/${s.size.replace("/", "-")}`}>
+                    <ViewTransition name={`plate-${s.size.replace("/", "-")}`} share="morph" default="none">
+                      <span>{s.size}</span>
+                    </ViewTransition>
+                  </Link>
+                </td>
                 <td>{gradeText(s.wetGrades)}</td>
                 <td>{gradeText(s.rollingGrades)}</td>
               </tr>

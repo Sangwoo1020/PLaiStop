@@ -45,7 +45,7 @@ export default async function QuestionPage({ params }: Props) {
 
   return (
     <>
-      <p className="note"><Link href="/question">AI가 한 말 전체</Link></p>
+      <p className="note"><Link href="/question" transitionTypes={["nav-back"]}>AI가 한 말 전체</Link></p>
       <h1>“{q.text}”</h1>
       <p className="lead">
         이 질문에 AI가 내놓은 답변 {answers}편 가운데 젖은 노면을 말한 것은 {topicCount(q.topics, "wet")}편, 효율등급을 말한 것은{" "}

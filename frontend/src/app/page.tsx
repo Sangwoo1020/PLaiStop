@@ -1,3 +1,4 @@
+import { ViewTransition } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { StopFigure } from "@/components/StopFigure";
@@ -45,7 +46,11 @@ export default async function Home() {
         <ul className="chips">
           {common.map((label) => (
             <li key={label}>
-              <Link href={`/size/${label.replace("/", "-")}`}>{label}</Link>
+              <Link href={`/size/${label.replace("/", "-")}`}>
+                <ViewTransition name={`plate-${label.replace("/", "-")}`} share="morph" default="none">
+                  <span>{label}</span>
+                </ViewTransition>
+              </Link>
             </li>
           ))}
         </ul>
@@ -54,10 +59,12 @@ export default async function Home() {
       {meta && answers > 0 ? (
         <section className="statement">
           <p className="kicker">이번 주 AI가 한 말</p>
-          <p className="big-num">
-            {topicCount(meta.topics, "label")}
-            <span>/{answers}</span>
-          </p>
+          <ViewTransition name="answers-count" share="morph" default="none">
+            <p className="big-num">
+              <b data-count>{topicCount(meta.topics, "label")}</b>
+              <span>/<i data-count>{answers}</i></span>
+            </p>
+          </ViewTransition>
           <p className="statement-text">
             타이어를 묻는 질문의 AI 답변 {answers}편 가운데 <strong>{topicCount(meta.topics, "wet")}편이 젖은 노면을 말했습니다.</strong>{" "}
             그런데 그 말을 확인할 수 있는 효율등급을 알려 준 답변은 {topicCount(meta.topics, "label")}편입니다.

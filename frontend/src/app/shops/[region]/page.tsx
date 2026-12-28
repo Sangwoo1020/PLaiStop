@@ -42,7 +42,7 @@ export default async function RegionShopsPage({ params }: Props) {
 
   return (
     <>
-      <p className="note"><Link href="/shops">다른 지역</Link></p>
+      <p className="note"><Link href="/shops" transitionTypes={["nav-back"]}>다른 지역</Link></p>
       <h1>{r.name} 타이어 전문점</h1>
       {r.shops.length > 0 && r.question ? (
         <>

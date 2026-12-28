@@ -1,3 +1,4 @@
+import { ViewTransition } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -87,7 +88,9 @@ export default async function SizePage({ params }: Props) {
 
   return (
     <>
-      <h1 className="plate">{label}</h1>
+      <ViewTransition name={`plate-${label.replace("/", "-")}`} share="morph" default="none">
+        <h1 className="plate">{label}</h1>
+      </ViewTransition>
       <p className="lead">{summary(label, data.tires)}</p>
 
       <form action="/go/compare" method="get" id="list">
@@ -106,7 +109,9 @@ export default async function SizePage({ params }: Props) {
                   <li key={t.slug}>
                     <label className="tire-pick">
                       <input type="checkbox" name="t" value={t.slug} />
-                      <span className="tire-name">{t.name}</span>
+                      <ViewTransition name={`tire-${t.slug}`} share="morph" default="none">
+                        <span className="tire-name">{t.name}</span>
+                      </ViewTransition>
                     </label>
                     <span className="tire-grade">
                       <span className="grade-label">젖은 노면</span> <strong>{gradeText(t.wetGrades)}</strong>

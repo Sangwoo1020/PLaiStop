@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Barlow_Condensed, Gothic_A1 } from "next/font/google";
 import Link from "next/link";
+import { Motion } from "@/components/Motion";
 import { SITE } from "@/lib/site";
 import "./globals.css";
 
@@ -18,9 +19,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="ko" className={`${kr.variable} ${num.variable}`}>
       <body>
+        <Motion />
         <header className="site-head">
           <div className="wrap">
-            <Link href="/" className="site-name">
+            <Link href="/" className="site-name" transitionTypes={["nav-back"]}>
               <span className="mark" aria-hidden="true" />
               {SITE.name}
             </Link>

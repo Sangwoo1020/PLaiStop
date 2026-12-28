@@ -90,7 +90,7 @@ export default async function ComparePage(props: Props) {
   const head = (
     <>
       <p className="note">
-        <Link href={`/size/${sizeSlug(size)}`}>{sizeLabel(size)} 목록으로</Link>
+        <Link href={`/size/${sizeSlug(size)}`} transitionTypes={["nav-back"]}>{sizeLabel(size)} 목록으로</Link>
       </p>
       <h1>
         {data.a.name} 대 {data.b.name}
