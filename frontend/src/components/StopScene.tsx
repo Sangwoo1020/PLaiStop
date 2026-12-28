@@ -234,7 +234,7 @@ function makeRig(model: THREE.Object3D, paint: string, accent: string): Rig {
   const glass = new THREE.MeshPhysicalMaterial({ color: "#05070a", metalness: 0.6, roughness: 0.03, transparent: true, opacity: 0.96, envMapIntensity: 2.4 });
   const rubber = new THREE.MeshStandardMaterial({ color: "#0b0b0d", metalness: 0, roughness: 0.8 });
   const caliper = new THREE.MeshStandardMaterial({ color: accent, emissive: accent, emissiveIntensity: 0.35, metalness: 0.3, roughness: 0.35 });
-  const lamp = new THREE.MeshStandardMaterial({ color: "#ffffff", emissive: "#eaf2ff", emissiveIntensity: 6 });
+  const lamp = new THREE.MeshStandardMaterial({ color: "#ffffff", emissive: "#eaf2ff", emissiveIntensity: 9 });
   const signal = new THREE.MeshStandardMaterial({ color: "#2a1406", emissive: "#ff8a1f", emissiveIntensity: 0.6 });
   const brake = new THREE.MeshStandardMaterial({ color: "#3a0606", emissive: "#ff1a0d", emissiveIntensity: 0.6 });
   const byMaterial: Record<string, THREE.Material> = {
@@ -262,7 +262,33 @@ function makeRig(model: THREE.Object3D, paint: string, accent: string): Rig {
   const wheels = ["WheelFrontL", "WheelFrontR", "WheelRearL", "WheelRearR"]
     .map((n) => car.getObjectByName(n))
     .filter((o): o is THREE.Object3D => Boolean(o));
-  for (const w of wheels) w.quaternion.identity();
+  const line = new THREE.MeshStandardMaterial({ color: accent, emissive: accent, emissiveIntensity: 2.6 });
+  for (const w of wheels) {
+    w.quaternion.identity();
+    // 림 바깥쪽에 두른 색 줄.
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.262, 0.007, 8, 48), line);
+    ring.rotation.y = Math.PI / 2;
+    ring.position.x = w.name.endsWith("L") ? 0.118 : -0.118;
+    w.add(ring);
+  }
+
+  // 덧붙인 부품: 카본 리어 윙, 옆과 뒤 아래쪽의 빛줄, 굵은 후미등 띠.
+  const add = (geo: THREE.BufferGeometry, material: THREE.Material, x: number, y: number, z: number, tilt = 0) => {
+    const m = new THREE.Mesh(geo, material);
+    m.position.set(x, y, z);
+    m.rotation.x = tilt;
+    car.add(m);
+  };
+  add(new THREE.BoxGeometry(1.74, 0.026, 0.3), blackout, 0, 1.235, -1.74, 0.14);
+  add(new THREE.BoxGeometry(1.74, 0.012, 0.02), line, 0, 1.262, -1.885, 0.14);
+  for (const side of [-1, 1]) {
+    add(new THREE.BoxGeometry(0.035, 0.26, 0.16), blackout, side * 0.52, 1.1, -1.7, -0.25);
+    add(new THREE.BoxGeometry(0.022, 0.15, 0.36), blackout, side * 0.88, 1.235, -1.74, 0.14);
+    add(new THREE.BoxGeometry(0.014, 0.014, 1.9), line, side * 1.105, 0.15, -0.05);
+  }
+  add(new THREE.BoxGeometry(1.5, 0.014, 0.014), line, 0, 0.2, -1.945);
+  add(new THREE.BoxGeometry(1.5, 0.014, 0.014), line, 0, 0.145, 2.4);
+  add(new THREE.BoxGeometry(1.5, 0.03, 0.05), brake, 0, 0.965, -1.6);
 
   // 모델은 앞이 +Z를 보고, 앞뒤 바퀴의 가운데가 원점에서 조금 벗어나 있다.
   car.position.set(0, -0.02, -0.086);
@@ -455,11 +481,11 @@ function Car({
           </mesh>
             </>
           )}
-          <sprite position={[rig ? -1.85 : -2.35, rig ? 0.95 : 0.88, 0]} scale={[2.6, 1.1, 1]}>
+          <sprite position={[rig ? -1.75 : -2.35, rig ? 0.98 : 0.88, 0]} scale={rig ? [3.2, 0.9, 1] : [2.6, 1.1, 1]}>
             <spriteMaterial ref={tailGlow} map={shared.glow} color="#ff2a14" blending={THREE.AdditiveBlending} depthWrite={false} opacity={0.25} />
           </sprite>
           {[-1, 1].map((side) => (
-            <sprite key={side} position={[rig ? 2.2 : 2.25, rig ? 0.67 : 0.75, side * 0.62]} scale={[1.3, 1.3, 1]}>
+            <sprite key={side} position={[rig ? 2.16 : 2.25, rig ? 0.66 : 0.75, side * (rig ? 0.7 : 0.62)]} scale={[1.3, 1.3, 1]}>
               <spriteMaterial map={shared.glow} color="#dfeaff" blending={THREE.AdditiveBlending} depthWrite={false} opacity={0.9} />
             </sprite>
           ))}
