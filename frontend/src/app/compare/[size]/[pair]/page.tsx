@@ -6,6 +6,7 @@ import { CopyLink } from "@/components/CopyLink";
 import { Source } from "@/components/Source";
 import { StopFigure } from "@/components/StopFigure";
 import { HeroStage } from "@/components/HeroStage";
+import type { Run } from "@/components/AgentRun";
 import { getCompare, getRegions, type CompareResponse, type Region } from "@/lib/api";
 import { genrank, gradeText, josa, topicCount } from "@/lib/format";
 import { parseTireSize, sizeLabel, sizeSlug } from "@/lib/tireSize";
@@ -87,6 +88,27 @@ export default async function ComparePage(props: Props) {
   const claims = [...data.a.claims, ...data.b.claims];
   const answers = data.topics.answers ?? 0;
 
+  // 이 비교가 나온 과정. 모두 이 화면의 실제 값이다.
+  const runs: Run[] = [
+    {
+      steps: [
+        { name: "규격", done: `${sizeLabel(size)}로 등록된 제품만 추림` },
+        { name: "대조", work: "한국에너지공단 등록 자료에서 찾는 중", done: `${data.a.name} → ${gradeText(data.a.wetGrades)}` },
+        { name: "대조", work: "한국에너지공단 등록 자료에서 찾는 중", done: `${data.b.name} → ${gradeText(data.b.wetGrades)}` },
+        {
+          name: "계산",
+          done:
+            v.kind === "different"
+              ? v.maxPercent === null
+                ? `지수 구간의 비 → 적어도 약 ${v.minPercent}% 더 김`
+                : `지수 구간의 비 → 약 ${v.minPercent}~${v.maxPercent}% 더 김`
+              : "같은 등급 → 같은 자리",
+        },
+        { name: "인용", done: `두 타이어를 말한 AI 문장 ${claims.length}건을 아래에 붙임` },
+      ],
+    },
+  ];
+
   const head = (
     <>
       <p className="note">
@@ -114,6 +136,7 @@ export default async function ComparePage(props: Props) {
           better={better.name}
           worse={worse.name}
           compact
+          runs={runs}
           note={
             v.kind === "same"
               ? "같은 등급이라 같은 자리에 세웠습니다."

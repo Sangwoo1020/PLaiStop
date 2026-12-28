@@ -3,6 +3,7 @@
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import type { DriveResult } from "./StopScene";
+import { AgentRun, type Run } from "./AgentRun";
 
 const StopScene = dynamic(() => import("./StopScene"), { ssr: false });
 
@@ -58,8 +59,11 @@ function resultText(r: DriveResult, same: boolean) {
  * 장면을 켤 수 없으면 서버가 그린 정지 그림(fallback)을 같은 자리에 둔다.
  */
 export function HeroStage({
-  min, max, better, worse, note, loop = false, compact = false, fallback, children,
+  min, max, better, worse, note, loop = false, compact = false, runs, runHead, fallback, children,
 }: {
+  /** 수치판 위에 펼쳐 보이는, 답을 찾아간 과정. */
+  runs?: Run[];
+  runHead?: string;
   /** 제목이 긴 화면에서 글을 작게. */
   compact?: boolean;
   min: number;
@@ -155,8 +159,11 @@ export function HeroStage({
       <div className="hero-inner">
         <div className="hero-copy">{children}</div>
         <aside className="hero-panel" aria-label="제동 뒤 간 거리">
-          <p className="panel-title">제동 뒤 간 거리 <span>100 = {same ? "두 차가" : "흰 차가"} 멈춘 자리</span></p>
-          <ul>
+          {runs && runs.length > 0 ? <AgentRun runs={runs} title="대조 과정" head={runHead} /> : null}
+          <p className={runs && runs.length > 0 ? "panel-title after-run" : "panel-title"}>
+            제동 뒤 간 거리 <span>100 = {same ? "두 차가" : "흰 차가"} 멈춘 자리</span>
+          </p>
+          <ul className={runs && runs.length > 0 ? "tight" : undefined}>
             <li>
               <span className="swatch" style={{ background: "#e9eaec" }} />
               <span className="who">{better}</span>
@@ -177,9 +184,8 @@ export function HeroStage({
             </li>
           </ul>
           <p className="panel-note">
-            {same ? "두 차가" : `${better}의 차가`} 멈춘 자리를 100으로 둡니다. 길이는 비율만 나타내고, 정지선과 신호는 연출입니다.
+            길이는 비율만 나타내고, 정지선과 신호는 연출입니다.{note ? ` ${note}` : ""}
           </p>
-          {note ? <p className="panel-note">{note}</p> : null}
           {driving ? (
             <p className="panel-result" role="status">
               {told ? (

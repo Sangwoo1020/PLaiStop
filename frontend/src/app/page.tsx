@@ -5,6 +5,7 @@ import { StopFigure } from "@/components/StopFigure";
 import { HeroStage } from "@/components/HeroStage";
 import { TireStory } from "@/components/TireStory";
 import { AgentTrace, type TraceItem } from "@/components/AgentTrace";
+import type { Run } from "@/components/AgentRun";
 import { SizeForm } from "@/components/SizeForm";
 import { Source } from "@/components/Source";
 import { getMeta, getQuestions, getSizes } from "@/lib/api";
@@ -38,6 +39,20 @@ export default async function Home() {
       grades: [c.g1 ?? 0, c.g2 ?? 0, c.g3 ?? 0, c.g4 ?? 0],
       total: c.total!,
     }));
+  // 첫 화면 수치판에 펼치는 과정. 앞의 네 단계는 실제 기록이고, 마지막 계산은 장면에 쓴 예시(2등급과 4등급)다.
+  const runs: Run[] = trace.slice(0, 4).map((t) => {
+    const top = t.grades.indexOf(Math.max(...t.grades));
+    const quote = t.quote.length > 44 ? `${t.quote.slice(0, 44)}…` : t.quote;
+    return {
+      steps: [
+        { name: "읽기", done: `${t.model} 답변 “${quote}”` },
+        { name: "추출", done: `타이어 이름 → ${t.tireName}` },
+        { name: "대조", work: "한국에너지공단 등록 자료에서 찾는 중", done: `등록 제품 ${t.total}개와 일치` },
+        { name: "등급", done: `젖은 노면 ${top + 1}등급이 ${t.grades[top]}개로 가장 많음` },
+        { name: "계산", done: "예 2등급÷4등급: 1.40÷1.24~1.54÷1.10 → 113~140" },
+      ],
+    };
+  });
   const common = sizes ? sizes.slice(0, 6).map((s) => s.size) : COMMON_SIZES;
   const answers = meta?.topics.answers ?? 0;
 
@@ -48,7 +63,8 @@ export default async function Home() {
         max={0.4}
         better="젖은 노면 2등급 타이어"
         worse="4등급 타이어"
-        note="예시입니다. 규격을 넣으면 실제 타이어로 비교합니다."
+        note="장면은 예시입니다. 규격을 넣으면 실제 타이어로 비교합니다."
+        runs={runs}
         loop
         fallback={
           <StopFigure
