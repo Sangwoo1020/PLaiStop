@@ -222,18 +222,33 @@ function Wheel({ x, z, spin }: { x: number; z: number; spin: (g: THREE.Group | n
 type Rig = { root: THREE.Object3D; wheels: THREE.Object3D[]; brake: THREE.MeshStandardMaterial | null };
 
 /** 차 모델을 한 대분 복제해 도장색을 입히고, 바퀴와 브레이크등을 찾아 둔다. 모델은 +z가 앞이라 +x로 돌린다. */
-function makeRig(model: THREE.Object3D, ao: THREE.Texture | null, paint: string): Rig {
+function makeRig(model: THREE.Object3D, ao: THREE.Texture | null, paint: string, accent: string): Rig {
   const root = model.clone(true);
-  const bodyPaint = new THREE.MeshPhysicalMaterial({ color: paint, metalness: 0.9, roughness: 0.42, clearcoat: 1, clearcoatRoughness: 0.04 });
-  const details = new THREE.MeshStandardMaterial({ color: "#d9dce0", metalness: 1, roughness: 0.4 });
-  const glass = new THREE.MeshPhysicalMaterial({ color: "#0c1014", metalness: 0.3, roughness: 0, transmission: 0.6, transparent: true, opacity: 0.75 });
-  const set = (name: string, material: THREE.Material) => {
-    const o = root.getObjectByName(name) as THREE.Mesh | undefined;
-    if (o) o.material = material;
+  // 젖은 유광 도장: 맑은 칠이 두껍게 올라가 거리의 불빛이 그대로 비친다.
+  const bodyPaint = new THREE.MeshPhysicalMaterial({
+    color: paint, metalness: 0.62, roughness: 0.2, clearcoat: 1, clearcoatRoughness: 0.03, envMapIntensity: 1.9,
+  });
+  // 휠은 검은 크롬, 장식과 카본은 유광 검정으로 통일한다.
+  const rims = new THREE.MeshPhysicalMaterial({ color: "#191b1f", metalness: 1, roughness: 0.22, clearcoat: 1, clearcoatRoughness: 0.1, envMapIntensity: 2.2 });
+  const blackout = new THREE.MeshPhysicalMaterial({ color: "#08090b", metalness: 0.7, roughness: 0.25, clearcoat: 1, clearcoatRoughness: 0.1, envMapIntensity: 1.6 });
+  const chrome = new THREE.MeshStandardMaterial({ color: "#c9ccd2", metalness: 1, roughness: 0.16, envMapIntensity: 2 });
+  const glass = new THREE.MeshPhysicalMaterial({ color: "#05070a", metalness: 0.6, roughness: 0.03, transparent: true, opacity: 0.82, envMapIntensity: 2.4 });
+  const caliper = new THREE.MeshStandardMaterial({ color: accent, emissive: accent, emissiveIntensity: 0.35, metalness: 0.3, roughness: 0.35 });
+  const lamp = new THREE.MeshStandardMaterial({ color: "#ffffff", emissive: "#eaf2ff", emissiveIntensity: 5 });
+  const led = new THREE.MeshStandardMaterial({ color: "#ffffff", emissive: "#ffffff", emissiveIntensity: 7 });
+  const byName: Record<string, THREE.Material> = {
+    body: bodyPaint,
+    rim_fl: rims, rim_fr: rims, rim_rr: rims, rim_rl: rims,
+    trim: blackout, carbon_fibre_trim: blackout, "carbon fibre": blackout, grills: blackout, wipers: blackout, plastic_gray: blackout,
+    chrome, metal: chrome, nuts: chrome, centre: chrome,
+    glass,
+    brake: caliper, brakes: caliper, yellow_trim: caliper,
+    lights: lamp, leds: led,
   };
-  set("body", bodyPaint);
-  for (const n of ["rim_fl", "rim_fr", "rim_rr", "rim_rl", "trim"]) set(n, details);
-  set("glass", glass);
+  root.traverse((o) => {
+    const m = byName[o.name];
+    if (m && (o as THREE.Mesh).isMesh) (o as THREE.Mesh).material = m;
+  });
 
   let brake: THREE.MeshStandardMaterial | null = null;
   const red = root.getObjectByName("lights_red") as THREE.Mesh | undefined;
@@ -262,9 +277,11 @@ function makeRig(model: THREE.Object3D, ao: THREE.Texture | null, paint: string)
 const SPRAY_COUNT = 700;
 
 function Car({
-  paint, lane, distance, clock, shared, hud, finalText,
+  paint, accent, lane, distance, clock, shared, hud, finalText,
 }: {
   paint: string;
+  /** 브레이크 캘리퍼와 차 아래 불빛의 색. */
+  accent: string;
   lane: number;
   distance: number;
   clock: Clock;
@@ -280,7 +297,10 @@ function Car({
   const trails = useRef<(THREE.Mesh | null)[]>([]);
   const points = useRef<THREE.Points>(null);
   const lastHud = useRef("");
-  const rig = useMemo(() => (shared.model ? makeRig(shared.model, shared.ao, paint) : null), [shared.model, shared.ao, paint]);
+  const rig = useMemo(
+    () => (shared.model ? makeRig(shared.model, shared.ao, paint, accent) : null),
+    [shared.model, shared.ao, paint, accent],
+  );
 
   const spray = useMemo(
     () => ({
@@ -461,10 +481,17 @@ function Car({
           </>
         )}
 
+        {/* 차 아래에서 젖은 길로 번지는 불빛 */}
+        {rig ? (
+          <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.035, 0]} renderOrder={3}>
+            <planeGeometry args={[6.4, 3.3]} />
+            <meshBasicMaterial map={shared.glow} color={accent} transparent opacity={0.42} blending={THREE.AdditiveBlending} depthWrite={false} />
+          </mesh>
+        ) : null}
         {/* 젖은 노면에 비치는 전조등과 후미등 */}
         <mesh rotation={[-Math.PI / 2, 0, 0]} position={[8.2, 0.03, 0]}>
           <planeGeometry args={[12, 4.2]} />
-          <meshBasicMaterial map={shared.beam} color="#cfdcff" transparent opacity={0.3} blending={THREE.AdditiveBlending} depthWrite={false} />
+          <meshBasicMaterial map={shared.beam} color="#dbe6ff" transparent opacity={0.46} blending={THREE.AdditiveBlending} depthWrite={false} />
         </mesh>
         <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.02, 0]} visible={!rig}>
           <planeGeometry args={[7.4, 3.6]} />
@@ -1118,8 +1145,8 @@ export default function StopScene({
       <Camera view={view} far={far} clock={clock} distA={BASE} distB={worseStop} shift={shift} />
       <Road shared={shared} clock={clock} />
       <Marks bandFrom={bandFrom} bandTo={bandTo} open={max === null} clock={clock} />
-      <Car paint="#e9eaec" lane={-LANE} distance={BASE} clock={clock} shared={shared} hud={hudA} />
-      <Car paint="#f2c230" lane={LANE} distance={worseStop} clock={clock} shared={shared} hud={hudB} finalText={finalB} />
+      <Car paint="#f4f5f7" accent="#f2c230" lane={-LANE} distance={BASE} clock={clock} shared={shared} hud={hudA} />
+      <Car paint="#f2c230" accent="#ff3b1f" lane={LANE} distance={worseStop} clock={clock} shared={shared} hud={hudB} finalText={finalB} />
       <Rain />
       <Effects />
     </Canvas>
