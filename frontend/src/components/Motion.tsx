@@ -5,7 +5,7 @@ import { useEffect } from "react";
 
 /** 스크롤해 내려가면 나타나는 것들. 처음부터 보이는 것은 건드리지 않는다. */
 const REVEAL = [
-  ".statement > *", ".tire-step > *", ".page > h2", ".page > p", ".page > section > h2", ".tire-list > li", "ul.plain > li",
+  ".statement > *", ".tire-step > *", ".agent-copy > *", ".trace", ".page > h2", ".page > p", ".page > section > h2", ".tire-list > li", "ul.plain > li",
   "tbody > tr", "blockquote", "details", ".page > section", ".chips > li",
 ].join(",");
 

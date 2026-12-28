@@ -4,10 +4,11 @@ import Link from "next/link";
 import { StopFigure } from "@/components/StopFigure";
 import { HeroStage } from "@/components/HeroStage";
 import { TireStory } from "@/components/TireStory";
+import { AgentTrace, type TraceItem } from "@/components/AgentTrace";
 import { SizeForm } from "@/components/SizeForm";
 import { Source } from "@/components/Source";
-import { getMeta, getSizes } from "@/lib/api";
-import { countsText, genrank, topicCount } from "@/lib/format";
+import { getMeta, getQuestions, getSizes } from "@/lib/api";
+import { countsText, genrank, topicCount, weekText } from "@/lib/format";
 import { COMMON_SIZES } from "@/lib/site";
 
 export const instant = false;
@@ -18,7 +19,25 @@ export const metadata: Metadata = { alternates: { canonical: "/" } };
 const EXAMPLE = "225/55R17";
 
 export default async function Home() {
-  const [meta, sizes] = await Promise.all([getMeta().catch(() => null), getSizes().catch(() => null)]);
+  const [meta, sizes, questions] = await Promise.all([
+    getMeta().catch(() => null),
+    getSizes().catch(() => null),
+    getQuestions().catch(() => null),
+  ]);
+  // 공식 자료와 맞춰진 문장만 골라 한 건씩 보여 준다.
+  const trace: TraceItem[] = (questions?.claims ?? [])
+    .filter((c) => c.tireSlug && c.tireName && c.total)
+    .slice(0, 6)
+    .map((c) => ({
+      question: c.question,
+      model: c.model ?? "AI",
+      quote: c.quote,
+      source: genrank.question(c.questionSlug),
+      tireName: c.tireName!,
+      tireSlug: c.tireSlug!,
+      grades: [c.g1 ?? 0, c.g2 ?? 0, c.g3 ?? 0, c.g4 ?? 0],
+      total: c.total!,
+    }));
   const common = sizes ? sizes.slice(0, 6).map((s) => s.size) : COMMON_SIZES;
   const answers = meta?.topics.answers ?? 0;
 
@@ -59,6 +78,25 @@ export default async function Home() {
           ))}
         </ul>
       </HeroStage>
+
+      {meta && trace.length > 0 ? (
+        <section className="agent" id="how">
+          <div className="agent-copy">
+            <p className="kicker">이 사이트가 하는 일</p>
+            <h2 className="agent-title">AI가 한 말을 읽고, 공식 등급과 맞춰 봅니다</h2>
+            <p className="statement-text">
+              이 사이트는 타이어를 추천하지 않습니다. GenRank.com이 기록한 AI 답변을 그대로 읽어, 한국에너지공단 등록 자료와 한 줄씩 맞춥니다.
+            </p>
+            <ul className="agent-stats">
+              <li><b data-count>{questions?.questions.length ?? 0}</b><span>질문</span></li>
+              <li><b data-count>{answers}</b><span>AI 답변</span></li>
+              <li><b data-count>{meta.models}</b><span>타이어</span></li>
+              <li><b data-count>{meta.sizes}</b><span>규격</span></li>
+            </ul>
+          </div>
+          <AgentTrace items={trace} week={weekText(meta.week)} />
+        </section>
+      ) : null}
 
       <TireStory label={EXAMPLE}>
         <section className="tire-step">

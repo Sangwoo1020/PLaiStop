@@ -34,7 +34,7 @@ export function TireStory({ label, children }: { label: string; children: ReactN
   }, [animate]);
 
   return (
-    <section ref={track} className={animate ? "tire-story" : "tire-story flat"}>
+    <section ref={track} id="tire" className={animate ? "tire-story" : "tire-story flat"}>
       {animate ? (
         <div className="tire-canvas" aria-hidden="true">
           <TireScene track={track} label={label} active={active} wide={wide} />

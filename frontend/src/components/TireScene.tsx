@@ -6,6 +6,7 @@ import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useMemo, useRef, type RefObject } from "react";
 import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
+import { toCreasedNormals } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 
 /** 타이어 단면을 이루는 점의 수: 옆면, 접지면, 반대쪽 옆면. 그림(텍스처)의 세로 띠가 이 비율을 따른다. */
 const SIDE = 12;
@@ -214,6 +215,89 @@ function stageMix(p: number) {
 }
 
 const SPOKES = 5;
+const RIM_R = 0.6;
+/** 휠 앞면이 놓이는 축 방향 자리(바깥쪽). */
+const FACE_Y = HALF_W - 0.075;
+/** 허브가 림보다 안으로 들어간 깊이. */
+const DISH = 0.1;
+/** 허브 겉면의 축 방향 자리. */
+const HUB_Y = FACE_Y - DISH + 0.034;
+/** 한 쌍을 이루는 두 스포크가 벌어진 각도의 절반. */
+const TWIN = 0.21;
+
+/**
+ * 스포크 하나: 모서리를 깎은 단면을, 허브에서 림까지 오목하게 휘는 길을 따라 밀어 만든다.
+ * 길은 X(반지름)와 Y(축) 평면 안에 있고, 놓을 때 Y축으로 돌려 자리를 잡는다.
+ */
+function makeSpoke() {
+  const path = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(0.09, 0, 0),
+    new THREE.Vector3(0.24, 0.006, 0),
+    new THREE.Vector3(0.42, DISH * 0.56, 0),
+    new THREE.Vector3(0.578, DISH, 0),
+  ]);
+  const w = 0.044;
+  const t = 0.03;
+  const c = 0.012;
+  const sec = new THREE.Shape();
+  sec.moveTo(-w + c, -t);
+  sec.lineTo(w - c, -t);
+  sec.lineTo(w, -t + c);
+  sec.lineTo(w, t - c);
+  sec.lineTo(w - c, t);
+  sec.lineTo(-w + c, t);
+  sec.lineTo(-w, t - c);
+  sec.lineTo(-w, -t + c);
+  sec.closePath();
+  const raw = new THREE.ExtrudeGeometry(sec, { steps: 30, extrudePath: path, bevelEnabled: false });
+  // 길을 따라서는 매끈하게, 깎은 모서리는 날카롭게.
+  const geo = toCreasedNormals(raw, Math.PI / 7);
+  raw.dispose();
+  return geo;
+}
+
+/** 림 앞쪽 테두리(플랜지)와 스포크가 닿는 안쪽 턱. */
+function makeFlange() {
+  const pts = [
+    [0.535, DISH - 0.05], [0.548, DISH + 0.012], [0.572, DISH + 0.034], [0.6, DISH + 0.04],
+    [0.618, DISH + 0.03], [0.622, DISH + 0.008], [0.61, DISH - 0.02],
+  ].map(([r, y]) => new THREE.Vector2(r, y));
+  return new THREE.LatheGeometry(pts, 128);
+}
+
+/** 허브: 가장자리를 둥글린 낮은 원통. */
+function makeHub() {
+  const pts = [
+    [0, 0.034], [0.15, 0.034], [0.172, 0.026], [0.185, 0.006], [0.19, -0.03], [0, -0.03],
+  ].map(([r, y]) => new THREE.Vector2(r, y));
+  return new THREE.LatheGeometry(pts, 64);
+}
+
+/** 브레이크 캘리퍼: 디스크 가장자리를 감싸는 부채꼴 덩어리. */
+function makeCaliper() {
+  const shape = new THREE.Shape();
+  const from = Math.PI - 0.5;
+  const to = Math.PI + 0.5;
+  shape.absarc(0, 0, 0.47, from, to, false);
+  shape.absarc(0, 0, 0.3, to, from, true);
+  shape.closePath();
+  const geo = new THREE.ExtrudeGeometry(shape, {
+    depth: 0.13, bevelEnabled: true, bevelThickness: 0.012, bevelSize: 0.012, bevelSegments: 2, curveSegments: 24,
+  });
+  geo.rotateX(-Math.PI / 2);
+  return geo;
+}
+
+/** 림 통의 단면: 바깥 턱에서 안쪽으로 들어가는 계단(드롭 센터)까지. */
+function makeBarrel() {
+  const y = HALF_W - 0.03;
+  const pts = [
+    [RIM_R + 0.012, y], [RIM_R - 0.004, y + 0.012], [RIM_R - 0.02, y - 0.004], [RIM_R - 0.03, y - 0.05],
+    [RIM_R - 0.06, y - 0.12], [RIM_R - 0.075, 0], [RIM_R - 0.06, -y + 0.12], [RIM_R - 0.03, -y + 0.05],
+    [RIM_R - 0.02, -y + 0.004], [RIM_R - 0.004, -y - 0.012], [RIM_R + 0.012, -y],
+  ].map(([r, yy]) => new THREE.Vector2(r, yy));
+  return new THREE.LatheGeometry(pts, 96);
+}
 
 function Wheel({ flow, label }: { flow: Flow; label: string }) {
   const spin = useRef<THREE.Group>(null);
@@ -221,13 +305,18 @@ function Wheel({ flow, label }: { flow: Flow; label: string }) {
   const tex = useMemo(() => makeTireTextures(label), [label]);
   const geo = useMemo(() => {
     const tire = new THREE.LatheGeometry(makeProfile(), 128);
-    const barrel = new THREE.CylinderGeometry(0.6, 0.6, HALF_W * 2 - 0.08, 64, 1, true);
-    const lip = new THREE.TorusGeometry(0.6, 0.022, 12, 96);
-    const hub = new THREE.CylinderGeometry(0.13, 0.15, 0.1, 32);
-    const spoke = new THREE.BoxGeometry(0.47, 0.05, 0.075);
-    const disc = new THREE.CylinderGeometry(0.43, 0.43, 0.03, 48);
-    const caliper = new THREE.BoxGeometry(0.13, 0.11, 0.26);
-    return { tire, barrel, lip, hub, spoke, disc, caliper };
+    const spoke = makeSpoke();
+    const flange = makeFlange();
+    const barrel = makeBarrel();
+    const cap = new THREE.SphereGeometry(0.07, 40, 16, 0, Math.PI * 2, 0, Math.PI / 2.6);
+    const capRing = new THREE.TorusGeometry(0.058, 0.007, 8, 48);
+    const nut = new THREE.CylinderGeometry(0.02, 0.023, 0.04, 6);
+    const hub = makeHub();
+    const disc = new THREE.CylinderGeometry(0.44, 0.44, 0.035, 64);
+    const discHat = new THREE.CylinderGeometry(0.2, 0.22, 0.09, 40);
+    const back = new THREE.CylinderGeometry(RIM_R - 0.08, RIM_R - 0.08, 0.02, 48);
+    const caliper = makeCaliper();
+    return { tire, spoke, flange, barrel, cap, capRing, nut, hub, disc, discHat, back, caliper };
   }, []);
   useEffect(
     () => () => {
@@ -249,7 +338,17 @@ function Wheel({ flow, label }: { flow: Flow; label: string }) {
     }
   });
 
-  const metal = <meshStandardMaterial color="#c4c8ce" metalness={1} roughness={0.22} />;
+  const alloy = (
+    <meshPhysicalMaterial
+      color="#aeb3ba"
+      metalness={0.78}
+      roughness={0.36}
+      clearcoat={0.5}
+      clearcoatRoughness={0.22}
+      envMapIntensity={1.15}
+      side={THREE.DoubleSide}
+    />
+  );
   return (
     // 회전축(Y)을 화면 쪽(Z)으로 눕힌다. 오른쪽(+X)으로 굴러간다.
     <group rotation={[Math.PI / 2, 0, 0]}>
@@ -270,35 +369,51 @@ function Wheel({ flow, label }: { flow: Flow; label: string }) {
             clearcoatRoughness={0.35}
           />
         </mesh>
+        {/* 림 통: 안쪽은 어둡게 */}
         <mesh geometry={geo.barrel}>
-          <meshStandardMaterial color="#1b1d21" metalness={0.9} roughness={0.45} side={THREE.DoubleSide} />
+          <meshStandardMaterial color="#2c2f34" metalness={0.9} roughness={0.5} side={THREE.DoubleSide} />
         </mesh>
-        {[-1, 1].map((s) => (
-          <mesh key={s} geometry={geo.lip} position={[0, s * (HALF_W - 0.045), 0]} rotation={[Math.PI / 2, 0, 0]}>
-            {metal}
-          </mesh>
-        ))}
-        {[-1, 1].map((s) => (
-          <group key={s} position={[0, s * (HALF_W - 0.09), 0]}>
-            <mesh geometry={geo.hub}>{metal}</mesh>
-            {Array.from({ length: SPOKES }, (_, i) => (
-              <group key={i} rotation={[0, (Math.PI * 2 * i) / SPOKES, 0]}>
-                {[-1, 1].map((side) => (
-                  <mesh key={side} geometry={geo.spoke} position={[0.36, 0, side * 0.062]} rotation={[0, side * 0.1, 0]}>
-                    {metal}
-                  </mesh>
-                ))}
-              </group>
-            ))}
-          </group>
-        ))}
-        <mesh geometry={geo.disc}>
-          <meshStandardMaterial color="#6d7178" metalness={1} roughness={0.38} />
+        {/* 스포크 다섯 쌍, 림 테두리, 허브: 새틴 은색에 맑은 칠 */}
+        <group position={[0, FACE_Y - DISH, 0]}>
+          {Array.from({ length: SPOKES * 2 }, (_, i) => {
+            const a = (Math.floor(i / 2) * Math.PI * 2) / SPOKES + (i % 2 ? TWIN : -TWIN);
+            return (
+              <mesh key={i} geometry={geo.spoke} rotation={[0, a, 0]}>
+                {alloy}
+              </mesh>
+            );
+          })}
+          <mesh geometry={geo.flange}>{alloy}</mesh>
+          <mesh geometry={geo.hub}>{alloy}</mesh>
+        </group>
+        <mesh geometry={geo.cap} position={[0, HUB_Y - 0.035, 0]}>
+          <meshStandardMaterial color="#23262b" metalness={0.5} roughness={0.35} />
+        </mesh>
+        <mesh geometry={geo.capRing} position={[0, HUB_Y + 0.006, 0]} rotation={[Math.PI / 2, 0, 0]}>
+          <meshStandardMaterial color="#f2c230" metalness={0.6} roughness={0.3} />
+        </mesh>
+        {Array.from({ length: SPOKES }, (_, i) => {
+          const a = ((i + 0.5) * Math.PI * 2) / SPOKES;
+          return (
+            <mesh key={i} geometry={geo.nut} position={[Math.cos(a) * 0.112, HUB_Y + 0.012, -Math.sin(a) * 0.112]}>
+              <meshStandardMaterial color="#17191d" metalness={0.6} roughness={0.35} />
+            </mesh>
+          );
+        })}
+        {/* 브레이크 디스크와 뒤판 */}
+        <mesh geometry={geo.disc} position={[0, 0.07, 0]}>
+          <meshStandardMaterial color="#26282c" metalness={0.4} roughness={0.75} />
+        </mesh>
+        <mesh geometry={geo.discHat} position={[0, 0.1, 0]}>
+          <meshStandardMaterial color="#2a2c30" metalness={0.9} roughness={0.5} />
+        </mesh>
+        <mesh geometry={geo.back} position={[0, -HALF_W + 0.12, 0]}>
+          <meshStandardMaterial color="#0d0e11" metalness={0.5} roughness={0.7} />
         </mesh>
       </group>
       {/* 브레이크 캘리퍼는 돌지 않는다 */}
-      <mesh geometry={geo.caliper} position={[-0.4, 0, 0]}>
-        <meshStandardMaterial color="#f2c230" metalness={0.3} roughness={0.4} />
+      <mesh geometry={geo.caliper} position={[0, 0.005, 0]}>
+        <meshStandardMaterial color="#f2c230" metalness={0.35} roughness={0.35} />
       </mesh>
     </group>
   );
@@ -466,6 +581,7 @@ export default function TireScene({
       <fog attach="fog" args={["#0a0c10", 7, 19]} />
       <ambientLight intensity={0.25} />
       <directionalLight position={[3, 5, 4]} intensity={2.4} color="#dfe8ff" />
+      <directionalLight position={[0.5, 0.8, 6]} intensity={1.5} color="#ffffff" />
       <pointLight position={[-3.5, 0.6, 2.5]} intensity={26} color="#f2c230" distance={12} />
       <pointLight position={[2.5, -0.4, -3]} intensity={18} color="#9fc0ff" distance={12} />
       <Wheel flow={flow} label={label} />
