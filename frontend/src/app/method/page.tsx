@@ -84,8 +84,9 @@ export default async function Method() {
 
       <h2>3D 장면</h2>
       <p>
-        제동 장면의 차는 three.js 예제에 실린 “Ferrari 458 Italia” 모델(원작자 vicent091036)입니다. 장면의 차종은 타이어 등급과
-        관계가 없고, 두 차는 색만 다른 같은 차입니다. 길이는 비율만 나타냅니다.
+        제동 장면의 차는 Khronos glTF 샘플의 “Car Concept” 모델(© 2024 Darmstadt Graphics Group GmbH, 모델과 텍스처 Eric
+        Chadwick, CC BY 4.0)을 고쳐 쓴 것입니다. 실제로 파는 차가 아닌 가상의 차이고, 로고와 실내를 빼고 칠을 바꿨습니다. 장면의
+        차종은 타이어 등급과 관계가 없고, 두 차는 색만 다른 같은 차입니다. 길이는 비율만 나타냅니다.
       </p>
 
       <h2>만든 방법</h2>
