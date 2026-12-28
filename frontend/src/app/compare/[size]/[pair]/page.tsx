@@ -104,7 +104,10 @@ export default async function ComparePage(props: Props) {
                 : `지수 구간의 비 → 약 ${v.minPercent}~${v.maxPercent}% 더 김`
               : "같은 등급 → 같은 자리",
         },
-        { name: "인용", done: `두 타이어를 말한 AI 문장 ${claims.length}건을 아래에 붙임` },
+        {
+          name: "인용",
+          done: claims.length > 0 ? `두 타이어를 말한 AI 문장 ${claims.length}건을 아래에 붙임` : "두 타이어의 빗길을 말한 AI 문장은 찾지 못함",
+        },
       ],
     },
   ];
