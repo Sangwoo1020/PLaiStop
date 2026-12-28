@@ -1,7 +1,8 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import type { DriveResult } from "./StopScene";
 
 const StopScene = dynamic(() => import("./StopScene"), { ssr: false });
 
@@ -36,6 +37,22 @@ function watchWide(onChange: () => void) {
   return () => mq.removeEventListener("change", onChange);
 }
 
+/** 직접 밟은 결과를 문장으로. 거리는 비율만 맞춘 연출이므로 정지선과의 앞뒤만 말한다. */
+function resultText(r: DriveResult, same: boolean) {
+  const when = r.auto
+    ? "브레이크를 밟지 않아 횡단보도를 지난 뒤 자동으로 제동했습니다."
+    : r.reaction < 0
+      ? "노란불이 켜지기 전에 밟았습니다."
+      : `노란불이 켜지고 ${r.reaction.toFixed(2)}초 뒤에 밟았습니다.`;
+  let where: string;
+  if (same) where = r.betterOver ? "두 차 모두 정지선을 넘어 같은 자리에 섰습니다." : "두 차 모두 정지선 앞 같은 자리에 섰습니다.";
+  else if (r.betterOver) where = "두 차 모두 정지선을 넘었고, 노란 차가 더 멀리 갔습니다.";
+  else if (r.band === "before") where = "두 차 모두 정지선 앞에 섰습니다. 노란 차가 정지선에 더 가깝습니다.";
+  else if (r.band === "over") where = "흰 차는 정지선 앞에 섰고, 노란 차는 정지선을 넘었습니다.";
+  else where = "흰 차는 정지선 앞에 섰습니다. 노란 차가 멈출 수 있는 구간은 정지선에 걸쳐 있습니다.";
+  return { when, where };
+}
+
 /**
  * 화면을 가득 채우는 제동 장면 위에 글(children)과 수치판을 얹는다.
  * 장면을 켤 수 없으면 서버가 그린 정지 그림(fallback)을 같은 자리에 둔다.
@@ -59,6 +76,10 @@ export function HeroStage({
   const [still, setStill] = useState(false);
   const [view, setView] = useState<"side" | "top">("side");
   const [runId, setRunId] = useState(0);
+  const [drive, setDrive] = useState(false);
+  const [brakeTick, setBrakeTick] = useState(0);
+  const [pressed, setPressed] = useState(false);
+  const [result, setResult] = useState<DriveResult | null>(null);
   const hudA = useRef<HTMLElement>(null);
   const hudB = useRef<HTMLElement>(null);
 
@@ -71,6 +92,33 @@ export function HeroStage({
       ? `적어도 약 ${Math.round(min * 100)}% 더 김`
       : `약 ${Math.round(min * 100)}~${Math.round(max * 100)}% 더 김`;
   const playing = animate && !still;
+  const driving = playing && drive;
+
+  const restart = useCallback(() => {
+    setPressed(false);
+    setResult(null);
+    setRunId((n) => n + 1);
+  }, []);
+  const brake = useCallback(() => {
+    setPressed(true);
+    setBrakeTick((n) => n + 1);
+  }, []);
+
+  // 직접 밟기에서는 스페이스바도 브레이크다. 글을 입력하는 중에는 건드리지 않는다.
+  useEffect(() => {
+    if (!driving || pressed) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.code !== "Space" || e.repeat) return;
+      const el = e.target as HTMLElement | null;
+      if (el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.tagName === "BUTTON" || el.isContentEditable)) return;
+      e.preventDefault();
+      brake();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [driving, pressed, brake]);
+
+  const told = result ? resultText(result, same) : null;
 
   return (
     <section className={compact ? "hero compact" : "hero"}>
@@ -85,7 +133,11 @@ export function HeroStage({
               hudA={hudA}
               hudB={hudB}
               finalB={same ? undefined : range}
-              loop={loop}
+              loop={loop && !drive}
+              drive={drive}
+              brakeTick={brakeTick}
+              onResult={setResult}
+              onAutoBrake={() => setPressed(true)}
               shift={wide && view === "side" ? 0.14 : 0}
             />
           </div>
@@ -94,6 +146,12 @@ export function HeroStage({
         )}
       </div>
       <div className="hero-scrim" />
+      {driving && !pressed ? (
+        <button type="button" className="brake" onPointerDown={brake} onClick={(e) => { if (e.detail === 0) brake(); }}>
+          브레이크
+          <span>노란불이 켜지면 밟으세요 · 스페이스바</span>
+        </button>
+      ) : null}
       <div className="hero-inner">
         <div className="hero-copy">{children}</div>
         <aside className="hero-panel" aria-label="제동 뒤 간 거리">
@@ -119,16 +177,38 @@ export function HeroStage({
             </li>
           </ul>
           <p className="panel-note">
-            {same ? "두 차가" : `${better}의 차가`} 멈춘 자리를 100으로 둡니다. 길이는 비율만 나타냅니다.
+            {same ? "두 차가" : `${better}의 차가`} 멈춘 자리를 100으로 둡니다. 길이는 비율만 나타내고, 정지선과 신호는 연출입니다.
           </p>
           {note ? <p className="panel-note">{note}</p> : null}
+          {driving ? (
+            <p className="panel-result" role="status">
+              {told ? (
+                <>
+                  <strong>{told.where}</strong> {told.when}
+                </>
+              ) : pressed ? (
+                "제동 중입니다."
+              ) : (
+                "신호를 보고 직접 밟아 보세요. 같은 순간에 밟아도 두 차가 서는 자리가 다릅니다."
+              )}
+            </p>
+          ) : null}
           {animate ? (
             <div className="panel-controls">
               {still ? (
-                <button type="button" onClick={() => { setStill(false); setRunId((n) => n + 1); }}>장면 재생</button>
+                <button type="button" onClick={() => { setStill(false); restart(); }}>장면 재생</button>
+              ) : drive ? (
+                <>
+                  <button type="button" className="primary" onClick={restart}>다시 밟기</button>
+                  <button type="button" onClick={() => { setDrive(false); restart(); }}>자동 재생</button>
+                  <button type="button" onClick={() => setView((v) => (v === "side" ? "top" : "side"))}>
+                    {view === "side" ? "위에서 보기" : "옆에서 보기"}
+                  </button>
+                </>
               ) : (
                 <>
-                  <button type="button" onClick={() => setRunId((n) => n + 1)}>다시 보기</button>
+                  <button type="button" className="primary" onClick={() => { setDrive(true); restart(); }}>직접 밟아 보기</button>
+                  <button type="button" onClick={restart}>다시 보기</button>
                   <button type="button" onClick={() => setView((v) => (v === "side" ? "top" : "side"))}>
                     {view === "side" ? "위에서 보기" : "옆에서 보기"}
                   </button>

@@ -312,3 +312,20 @@ ul.plain li a:hover { color: var(--sign); }
 .hero { margin-top: -56px; }
 .site-name, .site-head nav a { white-space: nowrap; }
 @media (max-width: 480px) { .site-head nav { gap: 14px; } .site-head nav a { font-size: 13px; } .site-name { font-size: 16px; gap: 8px; } }
+
+/* 직접 밟기 */
+.brake {
+  position: absolute; z-index: 3; left: 57%; bottom: 44px; transform: translateX(-50%);
+  min-width: 260px; padding: 16px 30px 14px; border: 0; border-radius: 10px; cursor: pointer;
+  background: #d93a3f; color: #fff; font: inherit; font-weight: 900; font-size: 24px; letter-spacing: .02em;
+  box-shadow: 0 8px 0 #7d1c20, 0 18px 40px rgba(0,0,0,.5); touch-action: manipulation; user-select: none; -webkit-user-select: none;
+}
+.brake span { display: block; margin-top: 4px; font-weight: 500; font-size: 12.5px; letter-spacing: 0; opacity: .9; }
+.brake:active { transform: translateX(-50%) translateY(6px); box-shadow: 0 2px 0 #7d1c20, 0 8px 20px rgba(0,0,0,.5); }
+.panel-result { margin: 14px 0 0; padding: 12px 14px; font-size: 14px; line-height: 1.6; border-left: 3px solid var(--sign); background: rgba(242,194,48,.08); }
+.hero-panel .panel-result strong { font-family: inherit; font-size: inherit; font-weight: 700; color: var(--text); white-space: normal; letter-spacing: 0; line-height: inherit; }
+.panel-controls button.primary { background: var(--sign); border-color: var(--sign); color: #15171a; font-weight: 700; }
+.panel-controls button.primary:hover { background: #ffd84d; color: #15171a; }
+@media (max-width: 1099px) {
+  .brake { left: 50%; bottom: auto; top: calc(max(46svh, 280px) - 92px); min-width: 220px; padding: 12px 22px 10px; font-size: 20px; }
+}

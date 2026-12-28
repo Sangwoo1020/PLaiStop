@@ -30,6 +30,13 @@ export type SceneProps = {
   loop?: boolean;
   /** 장면을 화면 오른쪽으로 미는 비율(왼쪽에 글이 얹힐 때). */
   shift?: number;
+  /** 직접 밟기: 신호를 보고 사용자가 제동 시점을 정한다. */
+  drive?: boolean;
+  /** 값이 바뀌면 브레이크를 밟은 것으로 본다. */
+  brakeTick?: number;
+  onResult?: (r: DriveResult) => void;
+  /** 밟지 않아 장면이 스스로 제동을 시작했다. */
+  onAutoBrake?: () => void;
 };
 
 // 길이는 비율만 뜻한다. 좋은 등급 차의 제동거리를 BASE로 둔다.
@@ -44,23 +51,46 @@ const WHEEL_Z = 0.82;
 const ROAD_FROM = -70;
 const ROAD_TO = 110;
 
-type Clock = { t: number };
+/**
+ * 장면의 시계. start에서 등속으로 달리다 tb 초에 제동을 시작한다.
+ * 자동 재생은 tb가 정해져 있고, 직접 밟기에서는 밟을 때까지 Infinity다.
+ */
+type Clock = { t: number; start: number; tb: number; yellowAt: number; redAt: number; auto: boolean };
+
+const AUTO_PLAN = { start: -LEAD * SPEED, tb: LEAD, yellowAt: LEAD - 0.85, redAt: LEAD + 0.2, auto: true };
+const DRIVE_START = -62;
 
 function stopTime(distance: number) {
   return (2 * distance) / SPEED;
 }
 
-/** 등속으로 오다가 x=0에서 일정하게 감속해 distance에서 멈춘다. */
-function positionAt(t: number, distance: number) {
-  if (t < LEAD) return (t - LEAD) * SPEED;
-  const b = Math.min(t - LEAD, stopTime(distance));
-  return SPEED * b - (SPEED * SPEED * b * b) / (4 * distance);
+/** 제동을 시작한 자리. */
+function brakeX(c: Clock) {
+  return c.start + SPEED * c.tb;
 }
 
-function speedAt(t: number, distance: number) {
-  if (t < LEAD) return SPEED;
-  return Math.max(0, SPEED * (1 - (t - LEAD) / stopTime(distance)));
+/** 등속으로 오다가 제동을 시작한 자리에서 일정하게 감속해 distance만큼 더 가서 멈춘다. */
+function positionAt(c: Clock, distance: number) {
+  if (c.t < c.tb) return c.start + SPEED * c.t;
+  const b = Math.min(c.t - c.tb, stopTime(distance));
+  return brakeX(c) + SPEED * b - (SPEED * SPEED * b * b) / (4 * distance);
 }
+
+function speedAt(c: Clock, distance: number) {
+  if (c.t < c.tb) return SPEED;
+  return Math.max(0, SPEED * (1 - (c.t - c.tb) / stopTime(distance)));
+}
+
+export type DriveResult = {
+  /** 노란불이 켜진 뒤 밟기까지 걸린 초. 음수면 켜지기 전에 밟았다. */
+  reaction: number;
+  /** 밟지 않아 자동으로 제동했다. */
+  auto: boolean;
+  /** 좋은 등급 차가 정지선을 넘었다. */
+  betterOver: boolean;
+  /** 낮은 등급 차가 멈출 수 있는 구간이 정지선의 어느 쪽인가. */
+  band: "before" | "straddle" | "over";
+};
 
 function seeded(seed: number) {
   let s = seed;
@@ -268,10 +298,13 @@ function Car({
   useFrame((_, rawDelta) => {
     const delta = Math.min(rawDelta, 0.05);
     const t = clock.t;
-    const x = positionAt(t, distance);
-    const v = speedAt(t, distance);
+    const x = positionAt(clock, distance);
+    const v = speedAt(clock, distance);
+    const pressed = t >= clock.tb;
+    const bx = pressed ? brakeX(clock) : 0;
+    const rel = pressed ? x - bx : -1;
     const ratio = v / SPEED;
-    const braking = t >= LEAD && v > 0;
+    const braking = pressed && v > 0;
 
     if (group.current) group.current.position.x = x;
     for (const w of wheels.current) if (w) w.rotation.z = -x / WHEEL_R;
@@ -279,22 +312,22 @@ function Car({
 
     // 제동하면 앞이 숙고, 멈추는 순간 뒤로 한 번 흔들린다.
     if (body.current) {
-      const sinceStop = t - LEAD - stopTime(distance);
+      const sinceStop = t - clock.tb - stopTime(distance);
       const target = braking ? -0.03 : sinceStop > 0 ? 0.018 * Math.exp(-sinceStop * 5) * Math.cos(sinceStop * 14) : 0;
       body.current.rotation.z += (target - body.current.rotation.z) * Math.min(1, delta * 9);
     }
-    const lamp = t >= LEAD ? 1 : 0;
+    const lamp = pressed ? 1 : 0;
     if (tail.current) tail.current.emissiveIntensity = 1.2 + lamp * 7;
     if (rig?.brake) rig.brake.emissiveIntensity = 0.6 + lamp * 6;
     if (tailGlow.current) tailGlow.current.opacity = 0.25 + lamp * 0.65;
 
     // 제동을 시작한 선부터 지나온 자리에 남는 물길.
-    const front = x + WHEEL_X;
+    const trail = pressed ? x + WHEEL_X - bx : 0;
     for (const m of trails.current) {
       if (!m) continue;
-      m.visible = front > 0.1;
-      m.scale.x = Math.max(front, 0.1);
-      m.position.x = front / 2;
+      m.visible = trail > 0.1;
+      m.scale.x = Math.max(trail, 0.1);
+      m.position.x = bx + trail / 2;
     }
 
     // 물보라: 달릴 때는 뒤로 날리고, 제동 중에는 앞바퀴에서 앞으로 크게 튄다.
@@ -340,14 +373,14 @@ function Car({
     }
 
     if (hud?.current) {
-      const stopped = t >= LEAD && v <= 0;
-      const text = x < 0 ? "0" : stopped && finalText ? finalText : String(Math.round((x / BASE) * 100));
+      const stopped = pressed && v <= 0;
+      const text = rel < 0 ? "0" : stopped && finalText ? finalText : String(Math.round((rel / BASE) * 100));
       if (text !== lastHud.current) {
         lastHud.current = text;
         hud.current.textContent = text;
       }
       // 수치판의 막대. 전체 폭이 100의 1.6배.
-      hud.current.parentElement?.style.setProperty("--p", `${Math.min(1, Math.max(0, x / BASE / 1.6)) * 100}%`);
+      hud.current.parentElement?.style.setProperty("--p", `${Math.min(1, Math.max(0, rel / BASE / 1.6)) * 100}%`);
     }
   });
 
@@ -620,7 +653,7 @@ function Signal({ clock, shared }: { clock: Clock; shared: Shared }) {
   useFrame(() => {
     // 초록으로 오다가 제동 직전에 노랑, 곧 빨강.
     const t = clock.t;
-    const on = t < LEAD - 0.85 ? 2 : t < LEAD + 0.2 ? 1 : 0;
+    const on = t < clock.yellowAt ? 2 : t < clock.redAt ? 1 : 0;
     lamps.current.forEach((m, i) => m?.color.copy(i === on ? colors[i] : off));
     glow.current?.color.copy(colors[on]);
     pool.current?.color.copy(colors[on]);
@@ -660,7 +693,7 @@ function Signal({ clock, shared }: { clock: Clock; shared: Shared }) {
   );
 }
 
-function Road({ shared, clock, far }: { shared: Shared; clock: Clock; far: number }) {
+function Road({ shared, clock }: { shared: Shared; clock: Clock }) {
   const length = ROAD_TO - ROAD_FROM;
   const center = (ROAD_TO + ROAD_FROM) / 2;
   // 젖은 노면: 거울 위에 반투명한 아스팔트를 덮어 흐릿하게 비치게 한다.
@@ -689,9 +722,9 @@ function Road({ shared, clock, far }: { shared: Shared; clock: Clock; far: numbe
       signs: SIGNS.map(([text, color]) => makeSignTexture(text, color)),
       farSide: layoutBuildings(ROAD_FROM - 4, ROAD_TO, 5, cross),
       // 카메라가 서는 쪽은 멈추는 자리 둘레를 비워 둔다.
-      nearSide: [...layoutBuildings(ROAD_FROM - 4, -20, 9), ...layoutBuildings(far + 30, ROAD_TO, 13)],
+      nearSide: layoutBuildings(ROAD_FROM - 4, -66, 9),
     };
-  }, [far]);
+  }, []);
   useEffect(
     () => () => {
       city.windows.forEach((t) => t.dispose());
@@ -812,7 +845,14 @@ function Road({ shared, clock, far }: { shared: Shared; clock: Clock; far: numbe
 }
 
 /** 제동을 시작한 자리와, 낮은 등급 차가 멈출 수 있는 구간. */
-function Marks({ bandFrom, bandTo, open }: { bandFrom: number; bandTo: number; open: boolean }) {
+function Marks({ bandFrom, bandTo, open, clock }: { bandFrom: number; bandTo: number; open: boolean; clock: Clock }) {
+  const group = useRef<THREE.Group>(null);
+  useFrame(() => {
+    if (!group.current) return;
+    const pressed = clock.t >= clock.tb;
+    group.current.visible = pressed;
+    if (pressed) group.current.position.x = brakeX(clock);
+  });
   const edge = (x: number, key: string) => (
     <group key={key}>
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[x, 0.021, LANE]}>
@@ -826,7 +866,7 @@ function Marks({ bandFrom, bandTo, open }: { bandFrom: number; bandTo: number; o
     </group>
   );
   return (
-    <>
+    <group ref={group} visible={false}>
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[2.2, 0.014, 0]}>
         <planeGeometry args={[0.1, 11.6]} />
         <meshBasicMaterial color="#ffffff" transparent opacity={0.35} />
@@ -841,7 +881,7 @@ function Marks({ bandFrom, bandTo, open }: { bandFrom: number; bandTo: number; o
           {open ? null : edge(bandTo + 2.2, "to")}
         </>
       ) : null}
-    </>
+    </group>
   );
 }
 
@@ -867,17 +907,68 @@ function Effects() {
   return null;
 }
 
-function Timeline({ clock, runId, loopAfter }: { clock: Clock; runId: number; loopAfter: number | null }) {
+function Timeline({
+  clock, runId, loopAfter, drive, brakeTick, bandFrom, bandTo, settle, onResult, onAutoBrake,
+}: {
+  clock: Clock;
+  runId: number;
+  loopAfter: number | null;
+  drive: boolean;
+  brakeTick: number;
+  bandFrom: number;
+  bandTo: number;
+  /** 제동을 시작한 뒤 두 차가 모두 멈출 때까지 걸리는 초. */
+  settle: number;
+  onResult?: (r: DriveResult) => void;
+  onAutoBrake?: () => void;
+}) {
   const started = useRef<number | null>(null);
+  const reported = useRef(false);
+  const lastTick = useRef(brakeTick);
+
   useEffect(() => {
     started.current = null;
-  }, [runId]);
+    reported.current = false;
+    Object.assign(clock, AUTO_PLAN, { t: 0 });
+    if (drive) {
+      const yellowAt = 1.1 + Math.random() * 1.1;
+      Object.assign(clock, { start: DRIVE_START, tb: Infinity, yellowAt, redAt: yellowAt + 1, auto: false });
+    }
+  }, [clock, runId, drive]);
+
+  useEffect(() => {
+    if (brakeTick === lastTick.current) return;
+    lastTick.current = brakeTick;
+    if (drive && clock.tb === Infinity && started.current !== null) clock.tb = clock.t;
+  }, [brakeTick, drive, clock]);
+
   useFrame((state) => {
     if (started.current === null) started.current = state.clock.elapsedTime;
     clock.t = state.clock.elapsedTime - started.current;
-    if (loopAfter !== null && clock.t > loopAfter) {
+    if (loopAfter !== null && !drive && clock.t > loopAfter) {
       started.current = state.clock.elapsedTime;
       clock.t = 0;
+    }
+    if (!drive) return;
+    // 끝까지 밟지 않으면 횡단보도를 지난 곳에서 자동으로 제동한다.
+    if (clock.tb === Infinity && clock.start + SPEED * clock.t > STOP_X + 8) {
+      clock.tb = clock.t;
+      clock.auto = true;
+      onAutoBrake?.();
+    }
+    if (!reported.current && clock.t > clock.tb + settle + 0.3) {
+      reported.current = true;
+      const bx = brakeX(clock);
+      const line = STOP_X + 0.25;
+      const nose = 2.2;
+      const from = bx + bandFrom + nose;
+      const to = bx + bandTo + nose;
+      onResult?.({
+        reaction: clock.tb - clock.yellowAt,
+        auto: clock.auto,
+        betterOver: bx + BASE + nose > line,
+        band: to <= line ? "before" : from > line ? "over" : "straddle",
+      });
     }
   });
   return null;
@@ -917,9 +1008,11 @@ function Camera({
     }
     // 밀어낸 만큼 쓸 수 있는 폭이 줄어든다.
     const aspect = (width / height) * (1 - 2 * shift);
+    // 직접 밟은 경우 멈추는 자리가 밟은 자리만큼 옮겨 간다.
+    const moved = clock.t >= clock.tb ? brakeX(clock) : 0;
     const fitFor = (from: number) => {
       const span = far - from + 3;
-      return { center: (far + from) / 2, fit: span / 2 / (Math.tan((cam.fov * Math.PI) / 360) * aspect) };
+      return { center: moved + (far + from) / 2, fit: span / 2 / (Math.tan((cam.fov * Math.PI) / 360) * aspect) };
     };
 
     if (view === "top") {
@@ -932,11 +1025,11 @@ function Camera({
     // 마지막에는 멈춘 자리 둘레만 가까이 잡는다.
     const { center, fit } = fitFor(BASE * 0.45);
     const t = clock.t;
-    const lead = (positionAt(t, distA) + positionAt(t, distB)) / 2;
+    const lead = (positionAt(clock, distA) + positionAt(clock, distB)) / 2;
     const total = stopTime(distB);
-    const u = Math.min(1, Math.max(0, (t - LEAD - total * 0.12) / (total * 0.88)));
+    const u = Math.min(1, Math.max(0, (t - clock.tb - total * 0.12) / (total * 0.88)));
     const k = u * u * (3 - 2 * u);
-    const shake = t >= LEAD && u < 1 ? (1 - u) * 0.035 : 0;
+    const shake = t >= clock.tb && u < 1 ? (1 - u) * 0.035 : 0;
 
     // 따라가는 자리 → 전체를 보는 자리
     tmpPos.set(lead - 10.5, 2.6, 4.2).lerp(new THREE.Vector3(center - 3, fit * 0.26, fit * 0.97), k);
@@ -949,7 +1042,9 @@ function Camera({
   return null;
 }
 
-export default function StopScene({ min, max, view, runId, hudA, hudB, finalB, loop, shift = 0 }: SceneProps) {
+export default function StopScene({
+  min, max, view, runId, hudA, hudB, finalB, loop, shift = 0, drive = false, brakeTick = 0, onResult, onAutoBrake,
+}: SceneProps) {
   // min과 max가 모두 0이면 같은 등급: 띠 없이 같은 자리에 세운다.
   const same = min === 0 && max === 0;
   const bandFrom = BASE * (1 + min);
@@ -957,7 +1052,7 @@ export default function StopScene({ min, max, view, runId, hudA, hudB, finalB, l
   const worseStop = (bandFrom + bandTo) / 2;
   const far = (same ? BASE * 1.25 : bandTo) + 5;
 
-  const clock = useMemo<Clock>(() => ({ t: 0 }), []);
+  const clock = useMemo<Clock>(() => ({ t: 0, ...AUTO_PLAN }), []);
   const base = useMemo(() => ({ glow: makeGlowTexture(), beam: makeBeamTexture(), car: makeCarGeometry() }), []);
   const [loaded, setLoaded] = useState<{ model: THREE.Object3D; ao: THREE.Texture | null } | null>(null);
   useEffect(() => {
@@ -1008,10 +1103,21 @@ export default function StopScene({ min, max, view, runId, hudA, hudB, finalB, l
       <directionalLight position={[-12, 16, 10]} intensity={1.3} color="#c7d6f2" />
       <directionalLight position={[20, 8, -12]} intensity={0.9} color="#ffcf8f" />
 
-      <Timeline clock={clock} runId={runId} loopAfter={loop ? LEAD + stopTime(worseStop) + 4.5 : null} />
+      <Timeline
+        clock={clock}
+        runId={runId}
+        loopAfter={loop ? LEAD + stopTime(worseStop) + 4.5 : null}
+        drive={drive}
+        brakeTick={brakeTick}
+        bandFrom={bandFrom}
+        bandTo={max === null ? Infinity : bandTo}
+        settle={stopTime(worseStop)}
+        onResult={onResult}
+        onAutoBrake={onAutoBrake}
+      />
       <Camera view={view} far={far} clock={clock} distA={BASE} distB={worseStop} shift={shift} />
-      <Road shared={shared} clock={clock} far={far} />
-      <Marks bandFrom={bandFrom} bandTo={bandTo} open={max === null} />
+      <Road shared={shared} clock={clock} />
+      <Marks bandFrom={bandFrom} bandTo={bandTo} open={max === null} clock={clock} />
       <Car paint="#e9eaec" lane={-LANE} distance={BASE} clock={clock} shared={shared} hud={hudA} />
       <Car paint="#f2c230" lane={LANE} distance={worseStop} clock={clock} shared={shared} hud={hudB} finalText={finalB} />
       <Rain />
