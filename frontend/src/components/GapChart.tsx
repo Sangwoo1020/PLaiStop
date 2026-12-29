@@ -109,6 +109,7 @@ export function GapChart({ items }: { items: GapItem[] }) {
           })}
         </svg>
       </div>
+      <p className="gap-hint">옆으로 밀면 덜 말한 타이어까지 볼 수 있습니다.</p>
       <p className="gap-detail" aria-live="polite">
         {sel ? (
           <>
