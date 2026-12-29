@@ -33,6 +33,8 @@ export function canAnimate() {
 /** 막대 전체가 나타내는 거리(100 기준의 배수). StopScene의 값과 같아야 한다. */
 const SCALE = 1.6;
 
+const BEST_KEY = "brake-best";
+
 const WIDE = "(min-width: 1100px)";
 function watchWide(onChange: () => void) {
   const mq = window.matchMedia(WIDE);
@@ -88,6 +90,7 @@ export function HeroStage({
   const [brakeTick, setBrakeTick] = useState(0);
   const [pressed, setPressed] = useState(false);
   const [result, setResult] = useState<DriveResult | null>(null);
+  const [best, setBest] = useState<{ value: number; fresh: boolean } | null>(null);
   const hudA = useRef<HTMLElement>(null);
   const hudB = useRef<HTMLElement>(null);
 
@@ -132,6 +135,20 @@ export function HeroStage({
     return () => window.removeEventListener("keydown", onKey);
   }, [driving, pressed, brake]);
 
+  // 제때 밟은 기록만 이 브라우저에 남겨 다음 번과 견준다.
+  const onResult = useCallback((r: DriveResult) => {
+    setResult(r);
+    if (r.auto || r.reaction < 0) return;
+    try {
+      const prev = Number(window.localStorage.getItem(BEST_KEY)) || Infinity;
+      const value = Math.min(prev, r.reaction);
+      window.localStorage.setItem(BEST_KEY, String(value));
+      setBest({ value, fresh: r.reaction < prev && prev !== Infinity });
+    } catch {
+      // 저장할 수 없는 브라우저에서는 기록 없이 둔다.
+    }
+  }, []);
+
   const onReady = useCallback(() => {
     setReady(true);
     restart();
@@ -156,7 +173,7 @@ export function HeroStage({
               loop={loop && !drive}
               drive={drive}
               brakeTick={brakeTick}
-              onResult={setResult}
+              onResult={onResult}
               onAutoBrake={() => setPressed(true)}
               onReady={onReady}
               shift={wide ? 0.17 : 0}
@@ -173,6 +190,25 @@ export function HeroStage({
           브레이크
           <span>노란불이 켜지면 밟으세요 · 스페이스바</span>
         </button>
+      ) : null}
+      {playing && ready && !drive ? (
+        <button type="button" className="drive-cta" onClick={() => { setDrive(true); restart(); }}>
+          <b>직접 밟아 보기</b>
+          <span>노란불이 켜지면 브레이크. 반응 시간을 잽니다</span>
+        </button>
+      ) : null}
+      {driving && result && told ? (
+        <div className="drive-result">
+          <p className="dr-label">{result.auto ? "밟지 않았습니다" : result.reaction < 0 ? "노란불보다 먼저 밟았습니다" : "노란불 뒤 반응 시간"}</p>
+          {!result.auto && result.reaction >= 0 ? (
+            <p className="dr-num">{result.reaction.toFixed(2)}<span>초</span></p>
+          ) : null}
+          <p className="dr-where">{told.where}</p>
+          {best && !result.auto && result.reaction >= 0 ? (
+            <p className="dr-best">{best.fresh ? "새 기록입니다. " : ""}내 최고 {best.value.toFixed(2)}초</p>
+          ) : null}
+          <button type="button" onClick={restart}>다시 밟기</button>
+        </div>
       ) : null}
       <div className="hero-inner">
         <div className="hero-copy">{children}</div>

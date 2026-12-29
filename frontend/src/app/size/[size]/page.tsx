@@ -93,6 +93,11 @@ export default async function SizePage({ params }: Props) {
       </ViewTransition>
       <p className="lead">{summary(label, data.tires)}</p>
 
+      <p className="how-pick">
+        <b>내 타이어가 여기 있나요?</b> 이름 아래 “내 타이어로 보기”를 누르면, 이 규격에서 AI가 가장 많이 말한 타이어와 바로 비교합니다.
+        두 개를 직접 골라 비교할 수도 있습니다.
+      </p>
+
       <form action="/go/compare" method="get" id="list">
         <input type="hidden" name="size" value={sizeSlug(size)} />
         {SEASONS.map(({ key, note }) => {
@@ -130,6 +135,8 @@ export default async function SizePage({ params }: Props) {
                       )}
                       {" · "}
                       <Link href={`/tire/${t.slug}`}>규격별 등급</Link>
+                      {" · "}
+                      <a className="mine" href={`/go/mine?size=${sizeSlug(size)}&t=${t.slug}`}>내 타이어로 보기</a>
                     </span>
                   </li>
                 ))}

@@ -9,7 +9,8 @@ import { AgentTrace, type TraceItem } from "@/components/AgentTrace";
 import type { Run } from "@/components/AgentRun";
 import { SizeForm } from "@/components/SizeForm";
 import { Source } from "@/components/Source";
-import { getMeta, getQuestions, getSizes } from "@/lib/api";
+import { GapChart, type GapItem } from "@/components/GapChart";
+import { getMeta, getModels, getQuestions, getSizes } from "@/lib/api";
 import { countsText, genrank, topicCount, weekText } from "@/lib/format";
 import { COMMON_SIZES } from "@/lib/site";
 
@@ -21,11 +22,28 @@ export const metadata: Metadata = { alternates: { canonical: "/" } };
 const EXAMPLE = "225/55R17";
 
 export default async function Home() {
-  const [meta, sizes, questions] = await Promise.all([
+  const [meta, sizes, questions, models] = await Promise.all([
     getMeta().catch(() => null),
     getSizes().catch(() => null),
     getQuestions().catch(() => null),
+    getModels().catch(() => null),
   ]);
+  // AI가 많이 말한 순서대로 놓고, 타이어마다 공식 등급의 평균 자리를 구한다.
+  const gap: GapItem[] = (models ?? [])
+    .filter((m) => m.rank && m.total)
+    .sort((a, b) => a.rank! - b.rank!)
+    .map((m) => {
+      const grades: GapItem["grades"] = [m.g1 ?? 0, m.g2 ?? 0, m.g3 ?? 0, m.g4 ?? 0];
+      return {
+        slug: m.slug, name: m.name, season: m.season, rank: m.rank!, grades, total: m.total!,
+        avg: grades.reduce((sum, c, g) => sum + c * (g + 1), 0) / m.total!,
+      };
+    });
+  const mainGrade = (t: GapItem) => t.grades.indexOf(Math.max(...t.grades)) + 1;
+  const gapTop = gap.slice(0, 10);
+  const gapTopGood = gapTop.filter((t) => mainGrade(t) <= 2).length;
+  const gapFirst = gap.filter((t) => mainGrade(t) === 1);
+  const gapSeasons = [...new Set(gapTop.map((t) => t.season))];
   // 공식 자료와 맞춰진 문장만 골라 한 건씩 보여 준다.
   const trace: TraceItem[] = (questions?.claims ?? [])
     .filter((c) => c.tireSlug && c.tireName && c.total)
@@ -112,6 +130,31 @@ export default async function Home() {
             </ul>
           </div>
           <AgentTrace items={trace} week={weekText(meta.week)} />
+        </section>
+      ) : null}
+
+      {gap.length >= 20 ? (
+        <section className="gap-section" id="gap">
+          <div className="gap-copy">
+            <p className="kicker">맞춰 보니</p>
+            <h2 className="agent-title">AI가 많이 말한 순서와 공식 등급은 따로 갑니다</h2>
+            <p className="big-num gap-num">
+              <Count value={gapTopGood} />
+              <span>/{gapTop.length}</span>
+            </p>
+            <p className="statement-text">
+              AI가 가장 많이 말한 타이어 {gapTop.length}개 가운데 <strong>젖은 노면 1·2등급 제품이 가장 많은 타이어는 {gapTopGood}개</strong>입니다.
+              {gapFirst.length > 0 ? (
+                <> 1등급 제품이 가장 많은 타이어 {gapFirst.length}개 가운데 AI 추천 순위가 가장 높은 것은 {gapFirst[0].rank}위입니다.</>
+              ) : null}
+            </p>
+            <p className="note">
+              어느 쪽이 틀렸다는 뜻이 아닙니다. AI 추천 순위는 답변에 나온 횟수이고, 등급은 시험으로 매긴 값입니다.
+              {gapSeasons.length === 1 ? ` 앞의 ${gapTop.length}개는 모두 ${gapSeasons[0]}용이고, ${gapSeasons[0]}용은 여름용보다 젖은 노면 등급이 낮게 나오는 편이라 계절별로 나눠 볼 수 있게 했습니다.` : " 계절에 따라 등급이 나오는 범위가 달라 계절별로 나눠 볼 수 있게 했습니다."}
+            </p>
+          </div>
+          <GapChart items={gap} />
+          {meta ? <Source week={meta.week} href={genrank.category("products-vehicles-tires")} label="타이어 순위" kea={meta.keaAsOf} /> : null}
         </section>
       ) : null}
 

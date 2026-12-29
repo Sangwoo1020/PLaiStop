@@ -125,7 +125,7 @@ cd frontend && npm run lint && npm run build
 
 ## 외부 자료
 
-- 글꼴: Gothic A1, Barlow Condensed. 둘 다 [SIL Open Font License 1.1](https://openfontlicense.org/). `@fontsource` 패키지에 든 파일을 써서, 빌드할 때 바깥 글꼴 서버에 가지 않습니다.
+- 글꼴: Gothic A1, Barlow Condensed. 둘 다 [SIL Open Font License 1.1](https://openfontlicense.org/). `@fontsource` 패키지에 든 파일을 써서, 빌드할 때 바깥 글꼴 서버에 가지 않습니다. 공유용 그림에는 같은 패키지의 Gothic A1 Bold 조각(한글·라틴)을 한 파일로 합친 `frontend/src/assets/og/GothicA1-Bold.ttf`를 씁니다.
 - 3D 차 모델: Khronos glTF Sample Assets의 “Car Concept”. © 2024 Darmstadt Graphics Group GmbH, 모델과 텍스처 Eric Chadwick, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). 원본: <https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept>. 고친 점: Khronos 로고가 든 텍스처와 번호판, 실내·엔진 부품을 빼고, 텍스처를 줄이고 Draco로 압축했으며, 화면에서 칠과 조명 재질을 바꿉니다. `frontend/public/models/concept-car.glb`
 - 모델 압축 해제기: three.js가 배포하는 Draco 디코더. `frontend/public/draco/`
 

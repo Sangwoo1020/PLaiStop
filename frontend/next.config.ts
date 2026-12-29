@@ -4,6 +4,8 @@ const nextConfig: NextConfig = {
   /* config options here */
   cacheComponents: true,
   partialPrefetching: true,
+  // 공유 그림을 그릴 때 읽는 글꼴 파일을 배포 묶음에 넣는다.
+  outputFileTracingIncludes: { "/compare/[size]/[pair]/opengraph-image": ["./src/assets/og/*.ttf"] },
   // 차 모델과 해독기는 바뀌지 않는 파일이다. 모델을 바꿀 때는 주소의 v를 올린다.
   async headers() {
     const forever = [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }];
