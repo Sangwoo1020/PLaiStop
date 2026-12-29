@@ -2,21 +2,27 @@
 
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { genrank } from "@/lib/format";
 import { canAnimate } from "./HeroStage";
 import type { MapRegion } from "./ShopsMapScene";
 
 const Scene = dynamic(() => import("./ShopsMapScene"), { ssr: false });
 const never = () => () => {};
 
-/** 지역 고르기: 3D 지도(켤 수 있을 때)와 이름 목록. 지도와 목록은 같은 지역을 함께 가리킨다. */
-export default function ShopsMap({ regions }: { regions: MapRegion[] }) {
+/** 지역 고르기: 왼쪽 목록과 오른쪽 3D 모형 지도. 둘은 같은 지역을 함께 가리킨다. */
+export type PickShops = { question: string; answers: number; shops: { name: string; slug: string; mentions: number }[] };
+
+export default function ShopsMap({
+  regions, byRegion, national,
+}: {
+  regions: MapRegion[]; byRegion: Record<string, PickShops>; national: { name: string; slug: string; rank: number }[];
+}) {
+  const [picked, setPicked] = useState<string | null>(null);
   const three = useSyncExternalStore<boolean | null>(never, canAnimate, () => null) === true;
   const [hover, setHover] = useState<string | null>(null);
   const [active, setActive] = useState(false);
   const box = useRef<HTMLDivElement>(null);
-  const router = useRouter();
   useEffect(() => {
     const el = box.current;
     if (!el) return;
@@ -25,41 +31,88 @@ export default function ShopsMap({ regions }: { regions: MapRegion[] }) {
     return () => io.disconnect();
   }, []);
   const withAnswers = regions.filter((r) => r.hasAnswers);
-  const cur = regions.find((r) => r.slug === hover);
+  const rest = regions.filter((r) => !r.hasAnswers);
+  const sel = regions.find((r) => r.slug === picked);
+  const own = sel ? byRegion[sel.slug] : undefined;
+  const point = (slug: string) => ({ onPointerEnter: () => setHover(slug), onFocus: () => setHover(slug) });
   return (
     <div className={three ? "shops-pick three" : "shops-pick"} ref={box}>
+      <div className="shops-side">
+        {sel ? (
+          <section className="shops-picked" aria-live="polite">
+            <p className="shops-side-kicker">고른 지역</p>
+            <h2 className="shops-side-title">{sel.name}</h2>
+            {own ? (
+              <>
+                <p className="shops-side-text">“{own.question}”에 AI 서비스 {own.answers}곳이 답한 전문점입니다.</p>
+                <ol className="shops-rows small">
+                  {own.shops.map((s, i) => (
+                    <li key={s.slug}>
+                      <a href={genrank.entity(s.slug)}><i>{i + 1}</i><b>{s.name}</b><span>AI {s.mentions}곳이 언급</span></a>
+                    </li>
+                  ))}
+                </ol>
+              </>
+            ) : (
+              <>
+                <p className="shops-side-text">이 지역은 이번 주에 기록된 답변이 없어, 전국에서 AI가 많이 말한 전문점을 보여 줍니다.</p>
+                <ol className="shops-rows small">
+                  {national.map((s, i) => (
+                    <li key={s.slug}>
+                      <a href={genrank.entity(s.slug)}><i>{i + 1}</i><b>{s.name}</b><span>전국 기록</span></a>
+                    </li>
+                  ))}
+                </ol>
+              </>
+            )}
+            <p className="shops-picked-go">
+              <Link className="arrow" href={`/shops/${sel.slug}`}>{sel.name} 전체 보기</Link>
+              <button type="button" onClick={() => setPicked(null)}>전체 지도로</button>
+            </p>
+          </section>
+        ) : null}
+        <p className="shops-side-kicker">이번 주 · 지역 {regions.length}곳</p>
+        <h2 className="shops-side-title">AI 답변이 기록된 지역</h2>
+        <p className="shops-side-text">
+          “그 지역 타이어 교체 잘하는 곳”을 물은 AI 답변이 이번 주에 기록된 곳은 {withAnswers.length}곳입니다. 나머지 지역은 전국 기록을 함께 보여 줍니다.
+        </p>
+        <ol className="shops-rows">
+          {withAnswers.map((r, i) => (
+            <li key={r.slug} className={hover === r.slug ? "on" : undefined}>
+              <Link href={`/shops/${r.slug}`} {...point(r.slug)}>
+                <i>{i + 1}</i>
+                <b>{r.name}</b>
+                <span>AI 답변 기록 있음</span>
+              </Link>
+            </li>
+          ))}
+        </ol>
+        <h3 className="shops-side-sub">그 밖의 지역 {rest.length}곳</h3>
+        <ul className="chips">
+          {rest.map((r) => (
+            <li key={r.slug} className={hover === r.slug ? "on" : undefined}>
+              <Link href={`/shops/${r.slug}`} {...point(r.slug)}>{r.name}</Link>
+            </li>
+          ))}
+        </ul>
+      </div>
       {three ? (
         <div
           className="shops-map"
           aria-hidden="true"
           style={{ cursor: hover ? "pointer" : "default" }}
-          // 가리키고 있는 지역을 연다. 손가락으로는 닿는 순간 가리킨 것이 되므로 한 번 눌러 열린다.
-          onClick={() => { if (hover) router.push(`/shops/${hover}`); }}
+          // 가리키고 있는 지역을 고른다. 손가락으로는 닿는 순간 가리킨 것이 되므로 한 번 눌러 고른다.
+          onClick={() => { if (hover) setPicked(hover); }}
         >
-          <Scene regions={regions} hover={hover} active={active} onHover={setHover} />
-          <p className="shops-map-tag">
-            {cur ? (
-              <>
-                <b>{cur.name}</b>
-                <span>{cur.hasAnswers ? "이번 주 AI 답변 기록 있음" : "전국 기록으로 보여 줍니다"}</span>
-              </>
-            ) : (
-              <span>빛기둥 하나가 지역 하나입니다. 눌러서 그 지역을 엽니다.</span>
-            )}
-          </p>
+          <Scene regions={regions} hover={hover} picked={picked} active={active} onHover={setHover} />
+          <p className="shops-map-tag">{sel ? `${sel.name} · 옆에 전문점이 나옵니다` : "지역을 누르면 다가갑니다"}</p>
           <p className="shops-map-key">
-            <i className="has" /> 이번 주 AI 답변이 기록된 지역 {withAnswers.length}곳
-            <i /> 그 밖의 지역 {regions.length - withAnswers.length}곳
+            <i className="has" /> 이번 주 AI 답변이 기록된 지역
+            <i className="sido" /> 광역시·도
+            <i /> 그 밖의 지역
           </p>
         </div>
       ) : null}
-      <ul className="chips">
-        {regions.map((r) => (
-          <li key={r.slug} className={`${r.hasAnswers ? "has" : ""}${hover === r.slug ? " on" : ""}`}>
-            <Link href={`/shops/${r.slug}`} onPointerEnter={() => setHover(r.slug)} onFocus={() => setHover(r.slug)}>{r.name}</Link>
-          </li>
-        ))}
-      </ul>
     </div>
   );
 }
