@@ -263,9 +263,12 @@ function Rig({ focus }: { focus: [number, number] | null }) {
  * 이번 주에 AI 답변이 기록된 지역은 붉은 구역과 이름표로 표시한다.
  */
 export default function ShopsMapScene({
-  regions, hover, picked, active, onHover,
+  regions, hover, picked, active, lite = false, onHover,
 }: {
-  regions: MapRegion[]; hover: string | null; picked: string | null; active: boolean; onHover: (slug: string | null) => void;
+  regions: MapRegion[]; hover: string | null; picked: string | null; active: boolean;
+  /** 휴대폰처럼 좁은 화면: 그림자를 끄고 해상도를 낮춰 가볍게 그린다. */
+  lite?: boolean;
+  onHover: (slug: string | null) => void;
 }) {
   const land = useMemo(() => {
     const shapes = LAND.map((ring) => new THREE.Shape(ring.map(([lon, lat]) => new THREE.Vector2(px(lon), -pz(lat)))));
@@ -279,7 +282,7 @@ export default function ShopsMapScene({
   const sel = shown.find((r) => r.slug === picked);
   const signs = shown.filter((r) => r.hasAnswers || r.level === "sido");
   return (
-    <Canvas dpr={[1, 1.75]} frameloop={active ? "always" : "never"} camera={{ fov: 36, near: 0.1, far: 80, position: [1.8, 11.1, 11.4] }} gl={{ antialias: true, alpha: true }} shadows>
+    <Canvas dpr={lite ? [1, 1.4] : [1, 1.75]} frameloop={active ? "always" : "never"} camera={{ fov: 36, near: 0.1, far: 80, position: [1.8, 11.1, 11.4] }} gl={{ antialias: true, alpha: true }} shadows={!lite}>
       <Rig focus={sel ? REGION_AT[sel.slug] : null} />
       <ambientLight intensity={1.35} />
       <directionalLight position={[-5, 9, 4]} intensity={2.3} color="#fff6e4" castShadow shadow-mapSize={[2048, 2048]} shadow-bias={-0.0004}>

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import RegionMap from "@/components/RegionMap";
 import { Source } from "@/components/Source";
 import { getNationalShops, getRegions, getRegionShops } from "@/lib/api";
 import { genrank } from "@/lib/format";
@@ -39,9 +40,11 @@ export default async function RegionShopsPage({ params }: Props) {
     );
   }
   if (!r) notFound();
+  const regions = await getRegions().catch(() => []);
 
   return (
-    <>
+    <div className="region-layout">
+      <div>
       <p className="note"><Link href="/shops" transitionTypes={["nav-back"]}>다른 지역</Link></p>
       <h1>{r.name} 타이어 전문점</h1>
       {r.shops.length > 0 && r.question ? (
@@ -74,6 +77,12 @@ export default async function RegionShopsPage({ params }: Props) {
       <p className="note">
         AI가 답변에서 언급한 기록이며, 품질이나 가격을 보증하지 않습니다. 영업 여부와 재고는 방문 전에 확인하세요.
       </p>
-    </>
+      </div>
+      <RegionMap
+        regions={regions.map((x) => ({ slug: x.slug, name: x.name, level: x.level, hasAnswers: x.hasAnswers }))}
+        slug={r.slug}
+        name={r.name}
+      />
+    </div>
   );
 }

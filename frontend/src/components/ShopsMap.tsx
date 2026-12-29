@@ -20,6 +20,7 @@ export default function ShopsMap({
 }) {
   const [picked, setPicked] = useState<string | null>(null);
   const three = useSyncExternalStore<boolean | null>(never, canAnimate, () => null) === true;
+  const lite = useSyncExternalStore(never, () => window.innerWidth < 720, () => false);
   const [hover, setHover] = useState<string | null>(null);
   const [active, setActive] = useState(false);
   const box = useRef<HTMLDivElement>(null);
@@ -104,7 +105,7 @@ export default function ShopsMap({
           // 가리키고 있는 지역을 고른다. 손가락으로는 닿는 순간 가리킨 것이 되므로 한 번 눌러 고른다.
           onClick={() => { if (hover) setPicked(hover); }}
         >
-          <Scene regions={regions} hover={hover} picked={picked} active={active} onHover={setHover} />
+          <Scene regions={regions} hover={hover} picked={picked} active={active} lite={lite} onHover={setHover} />
           <p className="shops-map-tag">{sel ? `${sel.name} · 옆에 전문점이 나옵니다` : "지역을 누르면 다가갑니다"}</p>
           <p className="shops-map-key">
             <i className="has" /> AI 답변 기록 지역
