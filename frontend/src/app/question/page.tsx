@@ -1,3 +1,4 @@
+import { Count } from "@/components/Count";
 import { ViewTransition } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -37,7 +38,7 @@ export default async function QuestionsPage() {
         타이어를 묻는 질문 {questions.length}개에 AI 서비스들이 내놓은 답변 {answers}편을 읽고, 무엇을 말했는지 낱말로 세었습니다.
       </p>
       <ViewTransition name="answers-count" share="morph" default="none">
-        <p className="big"><b data-count>{topicCount(topics, "label")}</b> / <b data-count>{answers}</b></p>
+        <p className="big"><Count value={topicCount(topics, "label")} /> / <Count value={answers} /></p>
       </ViewTransition>
       <p>
         젖은 노면이나 빗길을 말한 답변은 {topicCount(topics, "wet")}편입니다. 그런데 그 말을 확인할 수 있는 공식 효율등급을 알려 준 답변은{" "}

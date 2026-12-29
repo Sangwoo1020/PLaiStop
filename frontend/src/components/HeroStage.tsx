@@ -2,6 +2,8 @@
 
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { preload } from "react-dom";
+import { CAR_MODEL_URL, DRACO_FILES } from "@/lib/assets";
 import type { DriveResult } from "./StopScene";
 import { AgentRun, type Run } from "./AgentRun";
 
@@ -75,9 +77,11 @@ export function HeroStage({
   fallback?: ReactNode;
   children: ReactNode;
 }) {
-  const animate = useSyncExternalStore(never, canAnimate, () => false);
+  // 서버에서는 아직 모른다(null). 그동안은 흐린 밤거리 그림만 깔아 둔다.
+  const animate = useSyncExternalStore<boolean | null>(never, canAnimate, () => null);
   const wide = useSyncExternalStore(watchWide, () => window.matchMedia(WIDE).matches, () => false);
   const [still, setStill] = useState(false);
+  const [ready, setReady] = useState(false);
   const [view, setView] = useState<"side" | "top">("side");
   const [runId, setRunId] = useState(0);
   const [drive, setDrive] = useState(false);
@@ -95,7 +99,13 @@ export function HeroStage({
     : max === null
       ? `적어도 약 ${Math.round(min * 100)}% 더 김`
       : `약 ${Math.round(min * 100)}~${Math.round(max * 100)}% 더 김`;
-  const playing = animate && !still;
+  const playing = animate === true && !still;
+
+  // 장면이 뜨기 전에 차 모델과 해독기를 먼저 받기 시작한다.
+  if (animate !== false) {
+    preload(CAR_MODEL_URL, { as: "fetch", crossOrigin: "anonymous" });
+    for (const f of DRACO_FILES) preload(f, { as: "fetch", crossOrigin: "anonymous" });
+  }
   const driving = playing && drive;
 
   const restart = useCallback(() => {
@@ -122,13 +132,19 @@ export function HeroStage({
     return () => window.removeEventListener("keydown", onKey);
   }, [driving, pressed, brake]);
 
+  const onReady = useCallback(() => {
+    setReady(true);
+    restart();
+  }, [restart]);
+
   const told = result ? resultText(result, same) : null;
 
   return (
     <section className={compact ? "hero compact" : "hero"}>
       <div className="hero-canvas">
+        <div className={playing ? "hero-poster" : "hero-poster dim"} aria-hidden="true" />
         {playing ? (
-          <div className="hero-scene" role="img" aria-label={`비 오는 도로에서 두 차가 같은 선에서 제동하는 장면. ${worse}의 차: ${label}.`}>
+          <div className={ready ? "hero-scene on" : "hero-scene"} role="img" aria-label={`비 오는 도로에서 두 차가 같은 선에서 제동하는 장면. ${worse}의 차: ${label}.`}>
             <StopScene
               min={min}
               max={max}
@@ -142,11 +158,13 @@ export function HeroStage({
               brakeTick={brakeTick}
               onResult={setResult}
               onAutoBrake={() => setPressed(true)}
-              shift={wide && view === "side" ? 0.14 : 0}
+              onReady={onReady}
+              shift={wide ? 0.17 : 0}
+              lift={wide ? 0.17 : 0}
             />
           </div>
         ) : (
-          <div className="hero-fallback">{fallback}</div>
+          <div className={animate === null ? "hero-fallback wait" : "hero-fallback"}>{fallback}</div>
         )}
       </div>
       <div className="hero-scrim" />
@@ -218,7 +236,7 @@ export function HeroStage({
                   <button type="button" onClick={() => setView((v) => (v === "side" ? "top" : "side"))}>
                     {view === "side" ? "위에서 보기" : "옆에서 보기"}
                   </button>
-                  <button type="button" onClick={() => setStill(true)}>멈춤</button>
+                  <button type="button" onClick={() => { setStill(true); setReady(false); }}>멈춤</button>
                 </>
               )}
             </div>

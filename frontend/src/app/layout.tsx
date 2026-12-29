@@ -12,7 +12,7 @@ export const metadata: Metadata = {
   openGraph: { siteName: SITE.name, locale: "ko_KR", type: "website" },
 };
 
-const kr = Gothic_A1({ weight: ["400", "500", "700", "900"], subsets: ["latin"], variable: "--font-kr", display: "swap" });
+const kr = Gothic_A1({ weight: ["400", "700", "900"], subsets: ["latin"], variable: "--font-kr", display: "swap", preload: false });
 const num = Barlow_Condensed({ weight: ["600", "700"], subsets: ["latin"], variable: "--font-num", display: "swap" });
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

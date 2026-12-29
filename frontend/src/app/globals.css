@@ -494,3 +494,31 @@ body::before {
 .panel-title.after-run { padding-top: 14px; border-top: 1px solid rgba(236,234,228,.12); font-size: 13px; }
 .hero-panel ul.tight li { padding: 8px 0 10px; }
 .hero-panel ul.tight strong { font-size: 30px; }
+
+/* ───── 첫 화면이 뜨는 순간: 흐린 밤거리 그림을 먼저 깔고, 3D 장면은 준비되면 그 위로 떠오른다 ───── */
+.hero-poster { position: absolute; inset: 0; background: #0a0c10 url(/poster.jpg) center / cover no-repeat; transition: opacity .5s; }
+.hero-poster.dim { opacity: .3; }
+.hero-scene { opacity: 0; transition: opacity .9s ease; }
+.hero-scene.on { opacity: 1; }
+.hero-fallback.wait { visibility: hidden; }
+/* 장면은 왼쪽 위에, 글은 왼쪽 아래에 놓이므로 아래쪽을 어둡게 한다. */
+.hero-scrim {
+  background:
+    linear-gradient(0deg, rgba(10,12,16,.94) 0%, rgba(10,12,16,.8) 30%, rgba(10,12,16,.28) 52%, rgba(10,12,16,0) 66%),
+    linear-gradient(90deg, rgba(10,12,16,.35) 0%, rgba(10,12,16,0) 30%);
+}
+.site-head { background: rgba(10,12,16,.92); }
+
+/* ───── 넓은 화면의 하위 화면: 좁은 한 줄 대신 머리글과 같은 폭을 쓰고, 목록은 두 줄로 ───── */
+@media (min-width: 1000px) {
+  main.wrap { max-width: 1128px; padding-left: 44px; padding-right: 44px; }
+  .site-foot .wrap { max-width: 1320px; padding-left: 44px; padding-right: 44px; }
+  .page > h1:not(.plate) { font-size: 52px; line-height: 1.18; max-width: 17em; margin-bottom: 18px; }
+  .page > .lead { font-size: 19px; max-width: 38em; }
+  .page > p, .page > section > p, .page > form > section > p, .page > ul:not([class]), blockquote, .fact, details { max-width: 46rem; }
+  .tire-list, ul.plain:not(.ranked) { display: grid; grid-template-columns: 1fr 1fr; column-gap: 56px; align-items: start; }
+  .tire-list li { margin: 0; padding-left: 8px; padding-right: 8px; }
+  h2 { font-size: 24px; margin-top: 72px; }
+  h2::before { width: 28px; height: 5px; }
+  .scroll-x table { font-size: 15px; }
+}

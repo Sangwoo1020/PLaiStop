@@ -1,3 +1,4 @@
+import { Count } from "@/components/Count";
 import { ViewTransition } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -104,10 +105,10 @@ export default async function Home() {
               이 사이트는 타이어를 추천하지 않습니다. GenRank.com이 기록한 AI 답변을 그대로 읽어, 한국에너지공단 등록 자료와 한 줄씩 맞춥니다.
             </p>
             <ul className="agent-stats">
-              <li><b data-count>{questions?.questions.length ?? 0}</b><span>질문</span></li>
-              <li><b data-count>{answers}</b><span>AI 답변</span></li>
-              <li><b data-count>{meta.models}</b><span>타이어</span></li>
-              <li><b data-count>{meta.sizes}</b><span>규격</span></li>
+              <li><Count value={questions?.questions.length ?? 0} /><span>질문</span></li>
+              <li><Count value={answers} /><span>AI 답변</span></li>
+              <li><Count value={meta.models} /><span>타이어</span></li>
+              <li><Count value={meta.sizes} /><span>규격</span></li>
             </ul>
           </div>
           <AgentTrace items={trace} week={weekText(meta.week)} />
@@ -137,8 +138,8 @@ export default async function Home() {
             <p className="kicker">이번 주 AI가 한 말</p>
             <ViewTransition name="answers-count" share="morph" default="none">
               <p className="big-num">
-                <b data-count>{topicCount(meta.topics, "label")}</b>
-                <span>/<i data-count>{answers}</i></span>
+                <Count value={topicCount(meta.topics, "label")} />
+                <span>/<Count as="i" value={answers} /></span>
               </p>
             </ViewTransition>
             <p className="statement-text">

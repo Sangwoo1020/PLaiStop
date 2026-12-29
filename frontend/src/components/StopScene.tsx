@@ -7,6 +7,7 @@ import { useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import * as THREE from "three";
 import { DRACOLoader } from "three/examples/jsm/loaders/DRACOLoader.js";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+import { CAR_MODEL_URL } from "@/lib/assets";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { EffectComposer } from "three/examples/jsm/postprocessing/EffectComposer.js";
 import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
@@ -28,8 +29,12 @@ export type SceneProps = {
   finalB?: string;
   /** 끝나면 잠시 뒤 처음부터 다시 재생한다. */
   loop?: boolean;
-  /** 장면을 화면 오른쪽으로 미는 비율(왼쪽에 글이 얹힐 때). */
+  /** 장면을 화면 왼쪽으로 미는 비율(오른쪽에 수치판이 얹힐 때). */
   shift?: number;
+  /** 장면을 화면 위쪽으로 미는 비율(아래쪽에 글이 얹힐 때). */
+  lift?: number;
+  /** 차 모델을 받아 첫 그림을 그렸다. */
+  onReady?: () => void;
   /** 직접 밟기: 신호를 보고 사용자가 제동 시점을 정한다. */
   drive?: boolean;
   /** 값이 바뀌면 브레이크를 밟은 것으로 본다. */
@@ -1029,8 +1034,8 @@ const tmpTarget = new THREE.Vector3();
 
 /** 달려올 때는 차 옆 낮은 자리에서 따라가고, 제동하는 동안 물러나 멈춘 자리 전체를 보여 준다. */
 function Camera({
-  view, far, clock, distA, distB, shift,
-}: { view: "side" | "top"; far: number; clock: Clock; distA: number; distB: number; shift: number }) {
+  view, far, clock, distA, distB, shift, lift,
+}: { view: "side" | "top"; far: number; clock: Clock; distA: number; distB: number; shift: number; lift: number }) {
   const offsetKey = useRef("");
   const env = useThree((s) => s.gl);
   const scene = useThree((s) => s.scene);
@@ -1050,12 +1055,16 @@ function Camera({
   useFrame((state) => {
     const cam = state.camera as THREE.PerspectiveCamera;
     const { width, height } = state.size;
-    const key = `${width}x${height}:${shift}`;
-    if (key !== offsetKey.current) {
+    // 달리는 동안은 글과 수치판 사이(가운데)에, 멈춘 뒤에는 글 위쪽(왼쪽 위)에 차가 오도록 화면을 민다.
+    const place = (k: number) => {
+      const ox = shift > 0 ? THREE.MathUtils.lerp(-0.1, shift, k) : 0;
+      const oy = lift * k;
+      const key = `${width}x${height}:${ox.toFixed(4)}:${oy.toFixed(4)}`;
+      if (key === offsetKey.current) return;
       offsetKey.current = key;
-      if (shift > 0) cam.setViewOffset(width, height, -width * shift, 0, width, height);
+      if (ox !== 0 || oy !== 0) cam.setViewOffset(width, height, width * ox, height * oy, width, height);
       else cam.clearViewOffset();
-    }
+    };
     // 밀어낸 만큼 쓸 수 있는 폭이 줄어든다.
     const aspect = (width / height) * (1 - 2 * shift);
     // 직접 밟은 경우 멈추는 자리가 밟은 자리만큼 옮겨 간다.
@@ -1066,6 +1075,7 @@ function Camera({
     };
 
     if (view === "top") {
+      place(1);
       const { center, fit } = fitFor(-5);
       cam.position.set(center, fit * 1.02, 0.01);
       cam.lookAt(center, 0, 0);
@@ -1079,6 +1089,7 @@ function Camera({
     const total = stopTime(distB);
     const u = Math.min(1, Math.max(0, (t - clock.tb - total * 0.12) / (total * 0.88)));
     const k = u * u * (3 - 2 * u);
+    place(k);
     const shake = t >= clock.tb && u < 1 ? (1 - u) * 0.035 : 0;
 
     // 따라가는 자리 → 전체를 보는 자리
@@ -1092,8 +1103,45 @@ function Camera({
   return null;
 }
 
+let carModel: Promise<THREE.Object3D | null> | null = null;
+
+/**
+ * 차 모델을 한 번만 받아 풀어 둔다. 화면을 옮겨 다녀도 다시 받거나 풀지 않는다.
+ * 받지 못하면 null을 돌려주고, 그때는 코드로 만든 차를 쓴다.
+ */
+export function loadCarModel(): Promise<THREE.Object3D | null> {
+  carModel ??= new Promise((resolve) => {
+    const draco = new DRACOLoader().setDecoderPath("/draco/");
+    new GLTFLoader().setDRACOLoader(draco).load(
+      CAR_MODEL_URL,
+      (gltf) => {
+        draco.dispose();
+        resolve(gltf.scene);
+      },
+      undefined,
+      () => {
+        draco.dispose();
+        carModel = null;
+        resolve(null);
+      },
+    );
+  });
+  return carModel;
+}
+
+/** 첫 그림이 그려지면 한 번 알린다. */
+function Ready({ onReady }: { onReady?: () => void }) {
+  const frames = useRef(0);
+  useFrame(() => {
+    // 모델을 넣은 첫 그림은 셰이더를 만드느라 끊기므로 한 장 더 그린 뒤에 알린다.
+    frames.current += 1;
+    if (frames.current === 3) onReady?.();
+  });
+  return null;
+}
+
 export default function StopScene({
-  min, max, view, runId, hudA, hudB, finalB, loop, shift = 0, drive = false, brakeTick = 0, onResult, onAutoBrake,
+  min, max, view, runId, hudA, hudB, finalB, loop, shift = 0, lift = 0, drive = false, brakeTick = 0, onResult, onAutoBrake, onReady,
 }: SceneProps) {
   // min과 max가 모두 0이면 같은 등급: 띠 없이 같은 자리에 세운다.
   const same = min === 0 && max === 0;
@@ -1105,23 +1153,16 @@ export default function StopScene({
   const clock = useMemo<Clock>(() => ({ t: 0, ...AUTO_PLAN }), []);
   const base = useMemo(() => ({ glow: makeGlowTexture(), beam: makeBeamTexture(), car: makeCarGeometry() }), []);
   const [model, setModel] = useState<THREE.Object3D | null>(null);
+  const [settled, setSettled] = useState(false);
   useEffect(() => {
     let alive = true;
-    const draco = new DRACOLoader().setDecoderPath("/draco/");
-    const loader = new GLTFLoader().setDRACOLoader(draco);
-    loader.load(
-      "/models/concept-car.glb",
-      (gltf) => {
-        if (alive) setModel(gltf.scene);
-      },
-      undefined,
-      () => {
-        // 받지 못하면 코드로 만든 차를 그대로 쓴다.
-      },
-    );
+    loadCarModel().then((m) => {
+      if (!alive) return;
+      setModel(m);
+      setSettled(true);
+    });
     return () => {
       alive = false;
-      draco.dispose();
     };
   }, []);
   const shared = useMemo<Shared>(
@@ -1159,9 +1200,10 @@ export default function StopScene({
         onResult={onResult}
         onAutoBrake={onAutoBrake}
       />
-      <Camera view={view} far={far} clock={clock} distA={BASE} distB={worseStop} shift={shift} />
+      <Camera view={view} far={far} clock={clock} distA={BASE} distB={worseStop} shift={shift} lift={lift} />
       <Road shared={shared} clock={clock} />
       <Marks bandFrom={bandFrom} bandTo={bandTo} open={max === null} clock={clock} />
+      {settled ? <Ready onReady={onReady} /> : null}
       <Car paint="#f4f5f7" accent="#f2c230" lane={-LANE} distance={BASE} clock={clock} shared={shared} hud={hudA} />
       <Car paint="#f2c230" accent="#ff3b1f" lane={LANE} distance={worseStop} clock={clock} shared={shared} hud={hudB} finalText={finalB} />
       <Rain />
