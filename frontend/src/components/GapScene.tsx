@@ -72,6 +72,8 @@ function Tire({
     const idle = Math.sin(state.clock.elapsedTime * 1.4 + order) * 0.03;
     g.position.set(x, 0.43 * scale.current + drop + idle + (on ? 0.25 : 0), z);
     g.scale.setScalar(Math.max(0.0001, scale.current));
+    // 세로 화면에서는 카메라가 도로 끝에 서므로 타이어도 그쪽을 본다.
+    g.rotation.y = state.size.width / state.size.height < 1.15 ? -Math.PI / 2 : 0;
     rimMat.emissiveIntensity += ((off ? 0.08 : on ? 2.2 : 0.9) - rimMat.emissiveIntensity) * Math.min(1, dt * 8);
     glowMat.opacity += ((off ? 0.01 : on ? 0.4 : 0.1) - glowMat.opacity) * Math.min(1, dt * 8);
     // 서 있는 자리에서도 천천히, 고르면 빠르게 돈다.
@@ -108,9 +110,17 @@ function Stage({ live, startRef }: { live: boolean; startRef: React.RefObject<nu
   useFrame((state) => {
     if (live && startRef.current === null) startRef.current = state.clock.elapsedTime;
     const cam = camera as THREE.PerspectiveCamera;
-    // 좁은 화면에서는 도로 전체가 들어오도록 물러난다.
-    const back = Math.max(1, 2.4 / (size.width / size.height));
     const t = state.clock.elapsedTime;
+    const aspect = size.width / size.height;
+    if (aspect < 1.15) {
+      // 세로 화면: AI가 가장 많이 말한 쪽 끝에 서서 도로를 따라 내다본다. 덜 말한 타이어일수록 멀어진다.
+      const back = Math.max(1, 1.3 / aspect);
+      cam.position.lerp(new THREE.Vector3(-ROAD / 2 - 9.5 * back, 7.4 * back + pointer.y * 0.4, -0.45 + Math.sin(t * 0.25) * 0.4 + pointer.x * 0.8), 0.06);
+      cam.lookAt(-ROAD / 2 + 9, 0, -0.45);
+      return;
+    }
+    // 좁은 화면에서는 도로 전체가 들어오도록 물러난다.
+    const back = Math.max(1, 2.4 / aspect);
     const px = pointer.x * 1.1 + Math.sin(t * 0.25) * 0.5;
     const py = pointer.y * 0.5;
     cam.position.lerp(new THREE.Vector3(px - 1.5, (10.2 + py) * back, 14.6 * back), 0.06);
@@ -185,7 +195,7 @@ export default function GapScene({
   return (
     <Canvas dpr={[1, 1.75]} frameloop={active ? "always" : "never"} camera={{ fov: 40, near: 0.1, far: 120, position: [-1.3, 10.2, 14.6] }} gl={{ antialias: true, alpha: true }}>
       <Stage live={live} startRef={startRef} />
-      <fog attach="fog" args={["#0b0e12", 22, 46]} />
+      <fog attach="fog" args={["#0b0e12", 24, 58]} />
       <ambientLight intensity={0.55} />
       <directionalLight position={[-6, 10, 6]} intensity={1.5} color="#cfdcf5" />
       <pointLight position={[(zoneFrom + zoneTo) / 2, 3.2, 0]} intensity={34} color="#f2c230" distance={11} />

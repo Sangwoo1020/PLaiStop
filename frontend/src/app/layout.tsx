@@ -1,3 +1,4 @@
+import MobileDock from "@/components/MobileDock";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Motion } from "@/components/Motion";
@@ -36,6 +37,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           </div>
         </header>
         <main className="wrap">{children}</main>
+        <MobileDock />
         <footer className="site-foot">
           <div className="wrap">
             <p>

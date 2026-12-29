@@ -107,9 +107,9 @@ export default function ShopsMap({
           <Scene regions={regions} hover={hover} picked={picked} active={active} onHover={setHover} />
           <p className="shops-map-tag">{sel ? `${sel.name} · 옆에 전문점이 나옵니다` : "지역을 누르면 다가갑니다"}</p>
           <p className="shops-map-key">
-            <i className="has" /> 이번 주 AI 답변이 기록된 지역
+            <i className="has" /> AI 답변 기록 지역
             <i className="sido" /> 광역시·도
-            <i /> 그 밖의 지역
+            <i /> 그 밖
           </p>
         </div>
       ) : null}
