@@ -55,7 +55,7 @@ export default async function Image({ params }: { params: Promise<{ size: string
           <div style={{ display: "flex", alignItems: "center", fontSize: 30, color: "#eceae4" }}>
             <div style={{ width: 6, height: 24, background: "#eceae4", marginRight: 6 }} />
             <div style={{ width: 22, height: 24, background: "#f2c230", marginRight: 16 }} />
-            멈추는 자리
+            PLaiStop
           </div>
           <div style={{ fontSize: 30, color: "#f2c230" }}>{`${tireSize ? sizeLabel(tireSize) : ""} 젖은 노면 제동`}</div>
         </div>

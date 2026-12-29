@@ -1,5 +1,5 @@
 export const SITE = {
-  name: "멈추는 자리",
+  name: "PLaiStop",
   description: "타이어 옆면의 숫자를 넣으면 AI가 추천한 타이어를 공식 젖은 노면 등급으로 비교합니다.",
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
   keaAsOf: "2026-04-20",
