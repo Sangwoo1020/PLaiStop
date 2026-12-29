@@ -29,8 +29,14 @@ export default function ShopsMap({ regions }: { regions: MapRegion[] }) {
   return (
     <div className={three ? "shops-pick three" : "shops-pick"} ref={box}>
       {three ? (
-        <div className="shops-map" aria-hidden="true" style={{ cursor: hover ? "pointer" : "default" }}>
-          <Scene regions={regions} hover={hover} active={active} onHover={setHover} onPick={(slug) => router.push(`/shops/${slug}`)} />
+        <div
+          className="shops-map"
+          aria-hidden="true"
+          style={{ cursor: hover ? "pointer" : "default" }}
+          // 가리키고 있는 지역을 연다. 손가락으로는 닿는 순간 가리킨 것이 되므로 한 번 눌러 열린다.
+          onClick={() => { if (hover) router.push(`/shops/${hover}`); }}
+        >
+          <Scene regions={regions} hover={hover} active={active} onHover={setHover} />
           <p className="shops-map-tag">
             {cur ? (
               <>

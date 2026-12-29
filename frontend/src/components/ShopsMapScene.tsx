@@ -11,7 +11,7 @@ const K = 2.1;
 const px = (lon: number) => (lon - 127.75) * 0.81 * K;
 const pz = (lat: number) => -(lat - 36.0) * K;
 
-function Pillar({ r, on, onHover, onPick }: { r: MapRegion; on: boolean; onHover: (slug: string | null) => void; onPick: (slug: string) => void }) {
+function Pillar({ r, on, onHover }: { r: MapRegion; on: boolean; onHover: (slug: string | null) => void }) {
   const at = REGION_AT[r.slug];
   const beam = useRef<THREE.Mesh>(null);
   const mat = useRef<THREE.MeshBasicMaterial>(null);
@@ -43,7 +43,7 @@ function Pillar({ r, on, onHover, onPick }: { r: MapRegion; on: boolean; onHover
         <meshBasicMaterial ref={base} color={color} transparent opacity={0} blending={THREE.AdditiveBlending} depthWrite={false} />
       </mesh>
       {/* 닿는 범위는 빛기둥보다 넉넉하게 */}
-      <mesh position={[0, 0.5, 0]} onPointerOver={over} onPointerMove={over} onClick={(e) => { e.stopPropagation(); onPick(r.slug); }}>
+      <mesh position={[0, 0.5, 0]} onPointerOver={over} onPointerMove={over} onPointerDown={over}>
         <cylinderGeometry args={[0.16, 0.16, 1.2, 8]} />
         <meshBasicMaterial transparent opacity={0} depthWrite={false} />
       </mesh>
@@ -67,9 +67,9 @@ function Rig() {
 
 /** 지역을 고르는 3D 지도. 빛기둥 하나가 지역 하나이고, 이번 주에 AI 답변이 기록된 지역은 노랗고 높다. */
 export default function ShopsMapScene({
-  regions, hover, active, onHover, onPick,
+  regions, hover, active, onHover,
 }: {
-  regions: MapRegion[]; hover: string | null; active: boolean; onHover: (slug: string | null) => void; onPick: (slug: string) => void;
+  regions: MapRegion[]; hover: string | null; active: boolean; onHover: (slug: string | null) => void;
 }) {
   const land = useMemo(() => {
     const main = new THREE.Shape(MAINLAND.map(([lon, lat]) => new THREE.Vector2(px(lon), -pz(lat))));
@@ -82,7 +82,7 @@ export default function ShopsMapScene({
   useEffect(() => () => { land.geo.dispose(); land.edges.dispose(); }, [land]);
   const shown = regions.filter((r) => REGION_AT[r.slug]);
   return (
-    <Canvas dpr={[1, 1.75]} frameloop={active ? "always" : "never"} camera={{ fov: 36, near: 0.1, far: 80, position: [1.8, 12, 12.3] }} gl={{ antialias: true, alpha: true }} onPointerMissed={() => onHover(null)}>
+    <Canvas dpr={[1, 1.75]} frameloop={active ? "always" : "never"} camera={{ fov: 36, near: 0.1, far: 80, position: [1.8, 12, 12.3] }} gl={{ antialias: true, alpha: true }}>
       <Rig />
       <ambientLight intensity={0.6} />
       <directionalLight position={[-4, 8, 5]} intensity={1.6} color="#cfdcf5" />
@@ -94,7 +94,7 @@ export default function ShopsMapScene({
       </lineSegments>
       <gridHelper args={[40, 80, "#1b2028", "#141820"]} position={[0, -0.02, 0]} />
       {shown.map((r) => (
-        <Pillar key={r.slug} r={r} on={hover === r.slug} onHover={onHover} onPick={onPick} />
+        <Pillar key={r.slug} r={r} on={hover === r.slug} onHover={onHover} />
       ))}
     </Canvas>
   );
