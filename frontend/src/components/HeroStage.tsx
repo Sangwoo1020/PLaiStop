@@ -267,7 +267,10 @@ export function HeroStage({
                 </>
               ) : (
                 <>
-                  <button type="button" className="primary" onClick={() => { setDrive(true); restart(); }}>직접 밟아 보기</button>
+                  <button type="button" className="primary big" onClick={() => { setDrive(true); restart(); }}>
+                    직접 밟아 보기
+                    <span>노란불이 켜지면 브레이크. 반응 시간을 잽니다</span>
+                  </button>
                   <button type="button" onClick={restart}>다시 보기</button>
                   <button type="button" onClick={() => setView((v) => (v === "side" ? "top" : "side"))}>
                     {view === "side" ? "위에서 보기" : "옆에서 보기"}

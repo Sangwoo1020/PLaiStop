@@ -1,7 +1,12 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { canAnimate } from "./HeroStage";
+
+const GapScene = dynamic(() => import("./GapScene"), { ssr: false });
+const never = () => () => {};
 
 export type GapItem = {
   slug: string;
@@ -36,6 +41,9 @@ export function GapChart({ items }: { items: GapItem[] }) {
   const [filter, setFilter] = useState<Filter>("전체");
   const [picked, setPicked] = useState<string | null>(null);
   const [live, setLive] = useState(false);
+  const [active, setActive] = useState(false);
+  // 3D를 켤 수 있으면 도로 장면으로, 아니면 아래의 평면 그림으로 보여 준다.
+  const three = useSyncExternalStore<boolean | null>(never, canAnimate, () => null) === true;
   const box = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -50,7 +58,12 @@ export function GapChart({ items }: { items: GapItem[] }) {
       { threshold: 0.25 },
     );
     io.observe(el);
-    return () => io.disconnect();
+    const near = new IntersectionObserver(([e]) => setActive(e.isIntersecting), { rootMargin: "15% 0px" });
+    near.observe(el);
+    return () => {
+      io.disconnect();
+      near.disconnect();
+    };
   }, []);
 
   const seasons = SEASONS.filter((s) => s === "전체" || items.some((t) => t.season === s));
@@ -71,7 +84,14 @@ export function GapChart({ items }: { items: GapItem[] }) {
           </button>
         ))}
       </div>
-      <div className="gap-scroll">
+      {three ? (
+        <div className="gap-scroll">
+          <div className="gap-stage" aria-hidden="true" onPointerLeave={(e) => { if (e.pointerType === "mouse") setPicked(null); }}>
+            <GapScene items={items} filter={filter} picked={picked} live={live} active={active} onPick={setPicked} />
+          </div>
+        </div>
+      ) : null}
+      <div className={three ? "gap-scroll gap-flat" : "gap-scroll"}>
         <svg viewBox={`0 0 ${W} ${H}`} role="group" aria-label="AI가 많이 말한 순서와 공식 젖은 노면 등급">
           <rect x={x(0) - 14} y={TOP - 22} width={x(tenth - 1) - x(0) + 28} height={H - TOP - BOTTOM + 44} rx="8" className="gap-zone" />
           <text x={x(0) - 6} y={TOP - 30} className="gap-zone-label">AI 추천 10위 안</text>

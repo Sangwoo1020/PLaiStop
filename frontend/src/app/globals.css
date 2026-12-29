@@ -649,3 +649,66 @@ body::before {
 @media (prefers-reduced-motion: reduce) { .drive-cta, .drive-result { animation: none; } }
 .gap-hint { display: none; margin: 6px 0 0; font-size: 12.5px; color: var(--muted); }
 @media (max-width: 720px) { .gap-hint { display: block; } }
+
+/* ───── 수치판 안정: 받아 적는 동안에도 줄 높이가 변하지 않게 자리를 미리 잡는다 ───── */
+.hero-panel .run li { height: 46px; min-height: 0; padding: 4px 0; align-items: start; overflow: hidden; }
+.hero-panel .run li:first-child { height: 66px; }
+.hero-panel .run li .run-text { -webkit-line-clamp: 2; }
+.hero-panel .run li:first-child .run-text { -webkit-line-clamp: 3; }
+.run .dots { display: inline-block; min-width: 1.4em; text-align: left; }
+.run-head em { font-variant-numeric: tabular-nums; min-width: 9.5em; text-align: right; }
+.hero-panel strong { font-variant-numeric: tabular-nums; min-width: 2.2em; text-align: right; }
+.panel-note { min-height: 3.2em; }
+/* 큰 단추 하나와 작은 단추 한 줄 */
+.panel-controls { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.panel-controls button { padding: 0 6px; white-space: nowrap; }
+.panel-controls button.big { grid-column: 1 / -1; height: auto; padding: 10px 12px 9px; border-radius: 12px; font-size: 16px; font-weight: 900; animation: cta-ring 2.4s ease-out infinite; }
+.panel-controls button.big span { display: block; margin-top: 2px; font-size: 11.5px; font-weight: 400; opacity: .75; }
+@media (prefers-reduced-motion: reduce) { .panel-controls button.big { animation: none; } }
+/* 넓은 화면: 장면 위 단추는 수치판 안의 큰 단추가 대신한다. 브레이크와 결과는 수치판 왼쪽에 붙여 겹치지 않게 한다. */
+@media (min-width: 1100px) {
+  .drive-cta { display: none; }
+  .brake, .drive-result { left: auto; right: calc(max(44px, 50vw - 616px) + 340px + 28px); transform: none; }
+  .brake:active { transform: translateY(6px); }
+  .drive-result { animation-name: result-in-wide; }
+}
+@keyframes result-in-wide { from { opacity: 0; transform: translateY(18px) scale(.96); } }
+
+/* ───── 타이어 구역에 붙인 이야기: 주제 막대, 지역 ───── */
+.topic-bars { list-style: none; margin: 4px 0 12px; padding: 0; width: min(100%, 520px); display: grid; gap: 9px; }
+.topic-bars li { display: grid; grid-template-columns: 9.5em minmax(0, 1fr) 2.2em; align-items: center; gap: 12px; font-size: 14px; color: rgba(236,234,228,.8); }
+.topic-bars i { display: block; height: 10px; border-radius: 5px; background: rgba(236,234,228,.1); position: relative; overflow: hidden; }
+.topic-bars i::after { content: ""; position: absolute; inset: 0 auto 0 0; width: var(--w); border-radius: 5px; background: rgba(236,234,228,.55); transform-origin: left; animation: bar-grow 1s cubic-bezier(.16,.84,.3,1) both; }
+.topic-bars.pre i::after { animation-play-state: paused; }
+@keyframes bar-grow { from { transform: scaleX(0); } }
+.topic-bars b { font-family: var(--font-num), sans-serif; font-size: 20px; text-align: right; color: var(--text); }
+.topic-bars li.hot { color: var(--sign); font-weight: 700; }
+.topic-bars li.hot i::after { background: var(--sign); min-width: 6px; }
+.topic-bars li.hot b { color: var(--sign); }
+.tire-step .note { max-width: 34em; margin: 0 0 16px; }
+.big-num.region-num { font-size: clamp(84px, 11vw, 150px); margin: 6px 0 14px; }
+.region-chips { margin: 0 0 18px; max-width: 34em; }
+.region-chips .has a { border-color: var(--sign); color: var(--sign); }
+@media (prefers-reduced-motion: reduce) { .topic-bars i::after { animation: none; } }
+/* 3D 도로 장면. 평면 그림은 화면 읽기와 자판용으로 남겨 두고 눈에는 감춘다. */
+.gap-stage { width: 100%; min-width: 680px; aspect-ratio: 1000 / 410; cursor: crosshair; }
+.gap-flat { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.gap { position: relative; }
+@media (max-width: 720px) { .gap-stage { min-width: 760px; aspect-ratio: 1000 / 440; } }
+
+/* ───── 전문점: 지역을 고르는 3D 지도 ───── */
+.shops-pick.three { display: grid; gap: 18px; margin: 0 0 14px; }
+.shops-map { position: relative; height: clamp(380px, 62vh, 600px); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: radial-gradient(ellipse at 50% 120%, rgba(242,194,48,.08), transparent 60%), #0a0c10; }
+.shops-map-tag { position: absolute; left: 18px; top: 16px; margin: 0; display: grid; gap: 2px; pointer-events: none; }
+.shops-map-tag b { font-size: 26px; font-weight: 900; line-height: 1.2; }
+.shops-map-tag span { color: var(--muted); font-size: 13.5px; }
+.shops-map-key { position: absolute; left: 18px; bottom: 14px; margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; color: var(--muted); font-size: 12.5px; pointer-events: none; }
+.shops-map-key i { width: 9px; height: 9px; border-radius: 50%; background: #cfd6e2; opacity: .6; margin-left: 8px; }
+.shops-map-key i:first-child { margin-left: 0; }
+.shops-map-key i.has { background: var(--sign); opacity: 1; }
+.shops-pick .chips .has a { border-color: rgba(242,194,48,.7); color: var(--sign); }
+.shops-pick .chips .on a { border-color: var(--text); color: var(--text); background: rgba(236,234,228,.08); }
+@media (min-width: 1100px) {
+  .shops-pick.three { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); align-items: start; gap: 28px; }
+  .shops-pick.three .chips { margin: 0; }
+}

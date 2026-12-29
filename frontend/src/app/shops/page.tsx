@@ -1,5 +1,5 @@
+import ShopsMap from "@/components/ShopsMap";
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Source } from "@/components/Source";
 import { getNationalShops, getRegions } from "@/lib/api";
 import { genrank } from "@/lib/format";
@@ -28,11 +28,7 @@ export default async function ShopsPage() {
     <>
       <h1>어디서 교체할까</h1>
       <p className="lead">지역을 고르면 “그 지역 타이어 교체 잘하는 곳”을 물었을 때 AI가 답한 전문점을 보여 줍니다.</p>
-      <ul className="chips">
-        {regions.map((r) => (
-          <li key={r.slug}><Link href={`/shops/${r.slug}`}>{r.name}</Link></li>
-        ))}
-      </ul>
+      <ShopsMap regions={regions.map((r) => ({ slug: r.slug, name: r.name, hasAnswers: r.hasAnswers }))} />
       <Source href={`${genrank.home}/ko-kr/r`} label="지역 지수" />
 
       <h2>전국에서 AI가 많이 말한 타이어 전문점</h2>

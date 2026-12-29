@@ -10,7 +10,7 @@ import type { Run } from "@/components/AgentRun";
 import { SizeForm } from "@/components/SizeForm";
 import { Source } from "@/components/Source";
 import { GapChart, type GapItem } from "@/components/GapChart";
-import { getMeta, getModels, getQuestions, getSizes } from "@/lib/api";
+import { getMeta, getModels, getQuestions, getRegions, getSizes } from "@/lib/api";
 import { countsText, genrank, topicCount, weekText } from "@/lib/format";
 import { COMMON_SIZES } from "@/lib/site";
 
@@ -22,11 +22,12 @@ export const metadata: Metadata = { alternates: { canonical: "/" } };
 const EXAMPLE = "225/55R17";
 
 export default async function Home() {
-  const [meta, sizes, questions, models] = await Promise.all([
+  const [meta, sizes, questions, models, regions] = await Promise.all([
     getMeta().catch(() => null),
     getSizes().catch(() => null),
     getQuestions().catch(() => null),
     getModels().catch(() => null),
+    getRegions().catch(() => null),
   ]);
   // AI가 많이 말한 순서대로 놓고, 타이어마다 공식 등급의 평균 자리를 구한다.
   const gap: GapItem[] = (models ?? [])
@@ -189,6 +190,16 @@ export default async function Home() {
               타이어를 묻는 질문의 AI 답변 {answers}편 가운데 <strong>{topicCount(meta.topics, "wet")}편이 젖은 노면을 말했습니다.</strong>{" "}
               그런데 그 말을 확인할 수 있는 효율등급을 알려 준 답변은 {topicCount(meta.topics, "label")}편입니다.
             </p>
+            <ul className="topic-bars" aria-label="AI 답변이 꺼낸 이야기">
+              {[...meta.topics.items].sort((a, b) => b.mentioned - a.mentioned).slice(0, 6).map((t) => (
+                <li key={t.key} className={t.key === "label" ? "hot" : undefined}>
+                  <span>{t.label}</span>
+                  <i style={{ ["--w" as string]: `${(t.mentioned / answers) * 100}%` }} />
+                  <b>{t.mentioned}</b>
+                </li>
+              ))}
+            </ul>
+            <p className="note">답변 {answers}편이 꺼낸 이야기를 낱말로 센 것입니다. 규격과 마모는 대부분 말하지만, 등급 라벨은 거의 말하지 않습니다.</p>
             <Link className="arrow" href="/question">AI가 한 말과 공식 등급 나란히 보기</Link>
           </section>
         ) : null}
@@ -213,6 +224,25 @@ export default async function Home() {
             <Link href="/shops">어디서 교체할까</Link>
           </p>
           <p className="statement-text">지역마다 AI가 추천한 타이어 전문점을 GenRank.com 지역 지수로 보여 줍니다.</p>
+          {regions && regions.length > 0 ? (
+            <>
+              <p className="big-num region-num">
+                <Count value={regions.filter((r) => r.hasAnswers).length} />
+                <span>/<Count as="i" value={regions.length} /></span>
+              </p>
+              <p className="statement-text">
+                지역 {regions.length}곳 가운데 “타이어 교체 잘하는 곳”을 물은 AI 답변이 이번 주에 기록된 곳은{" "}
+                <strong>{regions.filter((r) => r.hasAnswers).length}곳</strong>입니다. 나머지 지역은 전국 기록을 함께 보여 줍니다.
+              </p>
+              <ul className="chips region-chips">
+                {[...regions].sort((a, b) => Number(b.hasAnswers) - Number(a.hasAnswers)).slice(0, 9).map((r) => (
+                  <li key={r.slug} className={r.hasAnswers ? "has" : undefined}>
+                    <Link href={`/shops/${r.slug}`}>{r.name}</Link>
+                  </li>
+                ))}
+              </ul>
+            </>
+          ) : null}
           <Link className="arrow" href="/shops">지역별 타이어 전문점 보기</Link>
         </section>
       </TireStory>
