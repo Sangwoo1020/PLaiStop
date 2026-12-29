@@ -522,3 +522,50 @@ body::before {
   h2::before { width: 28px; height: 5px; }
   .scroll-x table { font-size: 15px; }
 }
+
+/* ───── 휴대폰: 장면이 화면을 채우고, 제목은 그 아래쪽에 겹쳐 놓는다 ───── */
+@media (max-width: 1099px) {
+  .hero { margin-bottom: 8px; }
+  .hero-canvas { height: 70svh; min-height: 430px; }
+  .hero-scrim {
+    display: block; inset: 0 0 auto 0; height: max(70svh, 430px);
+    background: linear-gradient(0deg, #0a0c10 0%, rgba(10,12,16,.9) 16%, rgba(10,12,16,.45) 34%, rgba(10,12,16,0) 54%);
+  }
+  .hero-inner { margin-top: -150px; padding-top: 0; }
+  .hero-copy h1 { font-size: clamp(34px, 9.4vw, 52px); line-height: 1.12; margin-bottom: 14px; text-shadow: 0 2px 24px rgba(0,0,0,.6); }
+  .hero.compact .hero-copy h1 { font-size: clamp(26px, 7vw, 38px); line-height: 1.2; }
+  .eyebrow { font-size: 12px; margin-bottom: 10px; }
+  .hero-copy .size-form input, .hero-copy .size-form button { height: 58px; }
+  .hero-copy .chips { flex-wrap: nowrap; overflow-x: auto; margin-left: -20px; margin-right: -20px; padding: 2px 20px 6px; scrollbar-width: none; }
+  .hero-copy .chips::-webkit-scrollbar { display: none; }
+  .hero-copy .chips li { flex: none; }
+  .hero-panel { margin-top: 28px; }
+  .brake { top: calc(max(70svh, 430px) - 250px); }
+  .agent-title { font-size: clamp(30px, 8.4vw, 44px); }
+  .statement-title { font-size: clamp(32px, 8.6vw, 44px); }
+  .tire-step { padding-bottom: 9svh; }
+  .tire-step .statement-text, .tire-step .size-parts { text-shadow: 0 1px 14px rgba(7,9,12,.9); }
+}
+@media (max-width: 480px) {
+  h1.plate { font-size: clamp(60px, 19vw, 96px); }
+  .page > h1:not(.plate) { font-size: 30px; line-height: 1.22; }
+  .pick-bar { padding-bottom: calc(12px + env(safe-area-inset-bottom)); }
+}
+@media (max-width: 999px) {
+  /* 글이 타이어 위로 올라오는 높이까지 어둡게 덮는다. */
+  .tire-canvas::after { background: linear-gradient(0deg, #07090c 0%, rgba(7,9,12,.95) 44%, rgba(7,9,12,.7) 58%, rgba(7,9,12,0) 78%); }
+}
+@media (max-width: 999px) {
+  /* 구역마다 제 어두운 바탕을 달고 올라온다. 글이 타이어 위를 지나가도 읽힌다. */
+  .tire-story:not(.flat) .tire-step {
+    margin: 0 -20px; padding-left: 20px; padding-right: 20px;
+    background: linear-gradient(180deg, rgba(7,9,12,0) 0%, rgba(7,9,12,0) 10%, rgba(7,9,12,.94) 36%, #07090c 52%, #07090c 91%, rgba(7,9,12,0) 100%);
+  }
+  .tire-canvas::after { background: none; }
+}
+@media (max-width: 480px) {
+  .tire-list .grade-label { display: none; }
+  .tire-list .tire-grade strong { font-size: 26px; }
+  .tire-list .meter { margin-left: 6px; }
+  .tire-list .tire-name { font-size: 16px; }
+}

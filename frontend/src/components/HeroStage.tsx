@@ -160,7 +160,7 @@ export function HeroStage({
               onAutoBrake={() => setPressed(true)}
               onReady={onReady}
               shift={wide ? 0.17 : 0}
-              lift={wide ? 0.17 : 0}
+              lift={wide ? 0.17 : 0.12}
             />
           </div>
         ) : (

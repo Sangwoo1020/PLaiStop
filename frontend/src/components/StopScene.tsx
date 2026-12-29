@@ -1033,6 +1033,9 @@ const tmpPos = new THREE.Vector3();
 const tmpTarget = new THREE.Vector3();
 
 /** 달려올 때는 차 옆 낮은 자리에서 따라가고, 제동하는 동안 물러나 멈춘 자리 전체를 보여 준다. */
+const endPos = new THREE.Vector3();
+const endTarget = new THREE.Vector3();
+
 function Camera({
   view, far, clock, distA, distB, shift, lift,
 }: { view: "side" | "top"; far: number; clock: Clock; distA: number; distB: number; shift: number; lift: number }) {
@@ -1093,8 +1096,16 @@ function Camera({
     const shake = t >= clock.tb && u < 1 ? (1 - u) * 0.035 : 0;
 
     // 따라가는 자리 → 전체를 보는 자리
-    tmpPos.set(lead - 10.5, 2.6, 4.2).lerp(new THREE.Vector3(center - 3, fit * 0.26, fit * 0.97), k);
-    tmpTarget.set(lead + 9, 1.2, -2.6).lerp(new THREE.Vector3(center, 0.6, 0), k);
+    if (width / height < 1.15) {
+      // 세로로 긴 화면: 옆에서 다 담으면 차가 너무 작아지므로, 멈춘 자리 앞쪽에서 두 차를 비스듬히 돌아본다.
+      const ahead = Math.max(distA, distB) + moved;
+      const mid = (distA + distB) / 2 + moved;
+      tmpPos.set(lead - 10.5, 2.6, 4.2).lerp(endPos.set(ahead + 8.5, 3.3, 7.4), k);
+      tmpTarget.set(lead + 9, 1.2, -2.6).lerp(endTarget.set(mid - 1.5, 0.5, -0.4), k);
+    } else {
+      tmpPos.set(lead - 10.5, 2.6, 4.2).lerp(endPos.set(center - 3, fit * 0.26, fit * 0.97), k);
+      tmpTarget.set(lead + 9, 1.2, -2.6).lerp(endTarget.set(center, 0.6, 0), k);
+    }
     tmpPos.y += Math.sin(t * 47) * shake;
     tmpPos.x += Math.sin(t * 31) * shake;
     cam.position.copy(tmpPos);
@@ -1111,6 +1122,8 @@ let carModel: Promise<THREE.Object3D | null> | null = null;
  */
 export function loadCarModel(): Promise<THREE.Object3D | null> {
   carModel ??= new Promise((resolve) => {
+    // 너무 오래 걸리면 기다리지 않고 코드로 만든 차로 시작한다.
+    window.setTimeout(() => resolve(null), 15_000);
     const draco = new DRACOLoader().setDecoderPath("/draco/");
     new GLTFLoader().setDRACOLoader(draco).load(
       CAR_MODEL_URL,
@@ -1180,8 +1193,9 @@ export default function StopScene({
     [base],
   );
 
+  // 모델을 푸는 동안에는 그리지 않는다. 보이지 않는 장면을 그리느라 모델 준비가 늦어지기 때문이다.
   return (
-    <Canvas dpr={[1, 1.5]} camera={{ fov: 46, near: 0.1, far: 260 }} gl={{ antialias: true }}>
+    <Canvas frameloop={settled ? "always" : "never"} dpr={[1, 1.5]} camera={{ fov: 46, near: 0.1, far: 260 }} gl={{ antialias: true }}>
       <color attach="background" args={["#0a0c10"]} />
       <fog attach="fog" args={["#0a0c10", 45, 150]} />
       <hemisphereLight args={["#7f93b0", "#0b0c0f", 0.7]} />
