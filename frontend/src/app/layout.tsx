@@ -1,8 +1,13 @@
 import type { Metadata } from "next";
-import { Barlow_Condensed, Gothic_A1 } from "next/font/google";
 import Link from "next/link";
 import { Motion } from "@/components/Motion";
 import { SITE } from "@/lib/site";
+// 글꼴은 패키지에 든 파일을 쓴다. 빌드할 때 바깥 글꼴 서버에 가지 않는다.
+import "@fontsource/gothic-a1/400.css";
+import "@fontsource/gothic-a1/700.css";
+import "@fontsource/gothic-a1/900.css";
+import "@fontsource/barlow-condensed/latin-600.css";
+import "@fontsource/barlow-condensed/latin-700.css";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -12,12 +17,9 @@ export const metadata: Metadata = {
   openGraph: { siteName: SITE.name, locale: "ko_KR", type: "website" },
 };
 
-const kr = Gothic_A1({ weight: ["400", "700", "900"], subsets: ["latin"], variable: "--font-kr", display: "swap", preload: false });
-const num = Barlow_Condensed({ weight: ["600", "700"], subsets: ["latin"], variable: "--font-num", display: "swap" });
-
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="ko" className={`${kr.variable} ${num.variable}`}>
+    <html lang="ko">
       <body>
         <Motion />
         <header className="site-head">

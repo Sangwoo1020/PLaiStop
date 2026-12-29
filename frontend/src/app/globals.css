@@ -6,6 +6,8 @@
   --muted: #9a9c9f;
   --sign: #f2c230;
   --warn: #e8703a;
+  --font-kr: "Gothic A1";
+  --font-num: "Barlow Condensed";
 }
 
 * { box-sizing: border-box; }
