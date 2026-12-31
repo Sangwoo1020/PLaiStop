@@ -8,6 +8,8 @@ name: plaistop
 
 services:
   stop-db:
+    # 한 서버를 나눠 쓰는 다른 사이트를 밀어내지 못하게 상한을 둔다
+    mem_limit: 128m
     image: postgres:17-alpine
     restart: unless-stopped
     command: ["postgres", "-c", "shared_buffers=32MB", "-c", "max_connections=20", "-c", "work_mem=2MB"]
@@ -24,6 +26,8 @@ services:
       retries: 30
 
   stop-api:
+    # 한 서버를 나눠 쓰는 다른 사이트를 밀어내지 못하게 상한을 둔다
+    mem_limit: 352m
     build:
       context: .
       dockerfile: Dockerfile.api
@@ -36,8 +40,8 @@ services:
       DATABASE_USER: stopspot
       DATABASE_PASSWORD: ${DB_PASSWORD}
       GENRANK_API_KEY: ${GENRANK_API_KEY:-}
-      SYNC_WEEKLY_CRON: ${SYNC_WEEKLY_CRON:-}
-      SYNC_REGIONS_CRON: ${SYNC_REGIONS_CRON:-}
+      SYNC_WEEKLY_CRON: "${SYNC_WEEKLY_CRON:--}"   # - 는 꺼짐
+      SYNC_REGIONS_CRON: "${SYNC_REGIONS_CRON:--}"
     healthcheck:
       test: ["CMD-SHELL", "wget -qO- http://localhost:8080/actuator/health | grep -q UP"]
       interval: 10s
@@ -46,6 +50,8 @@ services:
       start_period: 40s
 
   stop-web:
+    # 한 서버를 나눠 쓰는 다른 사이트를 밀어내지 못하게 상한을 둔다
+    mem_limit: 320m
     build:
       context: .
       dockerfile: Dockerfile.web
