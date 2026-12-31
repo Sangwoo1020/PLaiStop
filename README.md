@@ -16,11 +16,13 @@
 ![Java](https://img.shields.io/badge/Java-25-E76F00?style=flat-square&logo=openjdk&logoColor=white)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?style=flat-square&logo=postgresql&logoColor=white)
 
+### 🛞 [지금 써 보기 · plaiseries.site](https://plaiseries.site)
+
 <sub>GenRank.com 개발·영상 공모전 2027 · 개발 트랙 출품작 · 출처: GenRank.com</sub>
 
 <br>
 
-[화면 코드](frontend/src) · [서버 코드](backend/src/main/java/com/stopspot) · [대조표](data/mapping/genrank_tire_to_kea.csv) · [공식 등급 원본](data/kea_tire)
+[배포 안내](deploy/README.md) · [화면 코드](frontend/src) · [서버 코드](backend/src/main/java/com/stopspot) · [대조표](data/mapping/genrank_tire_to_kea.csv) · [공식 등급 원본](data/kea_tire)
 
 </div>
 
@@ -175,7 +177,9 @@ AI 추천 순위는 AI가 답변에서 언급한 기록이며, 품질이나 판�
 
 ## 🚀 실행하기
 
-필요한 것: Java 25, Node.js 20.9 이상, PostgreSQL.
+**써 보기만 하려면**: [plaiseries.site](https://plaiseries.site) 에 들어가면 됩니다.
+
+**로컬 개발**에 필요한 것: Java 25, Node.js 20.9 이상, PostgreSQL.
 
 ```bash
 # 1) 데이터베이스와 계정을 만들고, 저장소 루트에 .env 를 둡니다
@@ -198,6 +202,8 @@ set -a && . ../.env && set +a
 cd frontend && npm install
 BACKEND_URL=http://localhost:8080 npm run dev
 ```
+
+**배포**: Mac 에서 `./deploy/build.sh` 로 만들고, 서버에 올려 `docker compose up -d --build` 합니다. 순서는 [deploy/README.md](deploy/README.md) 에 있습니다.
 
 > 확인: `cd backend && ./gradlew test` · `cd frontend && npm run lint && npm run build`
 
