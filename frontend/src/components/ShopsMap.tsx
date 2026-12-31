@@ -6,6 +6,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { genrank } from "@/lib/format";
 import { canAnimate } from "./HeroStage";
 import type { MapRegion } from "./ShopsMapScene";
+import { useCity } from "./useCity";
 
 const Scene = dynamic(() => import("./ShopsMapScene"), { ssr: false });
 const never = () => () => {};
@@ -34,6 +35,7 @@ export default function ShopsMap({
   const withAnswers = regions.filter((r) => r.hasAnswers);
   const rest = regions.filter((r) => !r.hasAnswers);
   const sel = regions.find((r) => r.slug === picked);
+  const city = useCity(picked);
   const own = sel ? byRegion[sel.slug] : undefined;
   const point = (slug: string) => ({ onPointerEnter: () => setHover(slug), onFocus: () => setHover(slug) });
   return (
@@ -107,13 +109,17 @@ export default function ShopsMap({
           // 가리키고 있는 지역을 고른다. 손가락으로는 닿는 순간 가리킨 것이 되므로 한 번 눌러 고른다.
           onClick={() => { if (hover) setPicked(hover); }}
         >
-          <Scene regions={regions} hover={hover} picked={picked} active={active} lite={lite} onHover={setHover} />
+          <Scene regions={regions} hover={hover} picked={picked} active={active} lite={lite} city={city} onHover={setHover} />
           <p className="shops-map-tag">{sel ? `${sel.name} · 옆에 전문점이 나옵니다` : "지역을 누르면 다가갑니다"}</p>
-          <p className="shops-map-key">
-            <i className="has" /> AI 답변 기록 지역
-            <i className="sido" /> 광역시·도
-            <i /> 그 밖
-          </p>
+          {city ? (
+            <p className="shops-map-key">{city.label}의 실제 건물과 도로 · © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자</p>
+          ) : (
+            <p className="shops-map-key">
+              <i className="has" /> AI 답변 기록 지역
+              <i className="sido" /> 광역시·도
+              <i /> 그 밖
+            </p>
+          )}
         </div>
       ) : null}
     </div>

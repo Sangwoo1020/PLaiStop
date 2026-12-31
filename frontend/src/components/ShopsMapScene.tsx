@@ -3,6 +3,8 @@
 import { Canvas, useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
 import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
+import CityModel from "./CityModel";
+import type { City } from "./useCity";
 import { HALLA, LAND, REGION_AT, RIDGES, RIVERS, ROADS } from "@/lib/korea";
 
 export type MapRegion = { slug: string; name: string; level: string; hasAnswers: boolean };
@@ -232,7 +234,7 @@ function Lines() {
   );
 }
 
-function Rig({ focus }: { focus: [number, number] | null }) {
+function Rig({ focus, city }: { focus: [number, number] | null; city: boolean }) {
   const { camera, size, pointer } = useThree();
   const pos = useMemo(() => new THREE.Vector3(), []);
   const aim = useMemo(() => new THREE.Vector3(), []);
@@ -243,7 +245,12 @@ function Rig({ focus }: { focus: [number, number] | null }) {
     const t = state.clock.elapsedTime;
     // 화면 전체를 쓰는 넓은 창에서는 왼쪽에 목록이 겹치므로, 땅이 오른쪽에 오도록 옆으로 선다.
     const off = size.width >= 1000 ? 2.3 : 0;
-    if (focus) {
+    if (city) {
+      // 실제 건물 모형: 한가운데를 보며 둘레를 천천히 돈다.
+      const a = t * 0.12 + pointer.x * 0.25;
+      pos.set(-off * 0.9 + Math.sin(a) * 10.5, 6.6 + pointer.y * 0.5, Math.cos(a) * 10.5);
+      aim.set(-off * 0.9, 0.3, 0);
+    } else if (focus) {
       // 고른 지역으로 다가가 그 둘레를 천천히 돈다.
       const fx = px(focus[0]);
       const fz = pz(focus[1]);
@@ -265,8 +272,10 @@ function Rig({ focus }: { focus: [number, number] | null }) {
  * 이번 주에 AI 답변이 기록된 지역은 붉은 구역과 이름표로 표시한다.
  */
 export default function ShopsMapScene({
-  regions, hover, picked, active, lite = false, onHover,
+  regions, hover, picked, active, lite = false, city = null, onHover,
 }: {
+  /** 고른 지역의 실제 건물 자료. 있으면 전국 지도 대신 그 지역 모형을 보여 준다. */
+  city?: City | null;
   regions: MapRegion[]; hover: string | null; picked: string | null; active: boolean;
   /** 휴대폰처럼 좁은 화면: 그림자를 끄고 해상도를 낮춰 가볍게 그린다. */
   lite?: boolean;
@@ -285,43 +294,52 @@ export default function ShopsMapScene({
   const signs = shown.filter((r) => r.hasAnswers || r.level === "sido");
   return (
     <Canvas dpr={lite ? [1, 1.4] : [1, 1.75]} frameloop={active ? "always" : "never"} camera={{ fov: 36, near: 0.1, far: 80, position: [1.8, 11.1, 11.4] }} gl={{ antialias: true, alpha: true }} shadows={!lite}>
-      <Rig focus={sel ? REGION_AT[sel.slug] : null} />
+      <Rig focus={sel ? REGION_AT[sel.slug] : null} city={Boolean(city && sel)} />
       <ambientLight intensity={1.35} />
       <directionalLight position={[-5, 9, 4]} intensity={2.3} color="#fff6e4" castShadow shadow-mapSize={[2048, 2048]} shadow-bias={-0.0004}>
         <orthographicCamera attach="shadow-camera" args={[-7, 7, 8, -8, 0.5, 30]} />
       </directionalLight>
       <directionalLight position={[6, 4, -6]} intensity={0.5} color="#bcd6ff" />
-      {/* 땅: 윗면은 연한 풀빛, 옆면은 흙빛 */}
-      <mesh geometry={land} receiveShadow>
-        <meshStandardMaterial attach="material-0" color="#e3ead6" roughness={0.95} />
-        <meshStandardMaterial attach="material-1" color="#a9b7a4" roughness={0.95} />
-      </mesh>
-      <Lines />
-      <Model regions={shown} />
-      {shown.map((r) => (
-        <Spot key={r.slug} r={r} on={hover === r.slug || picked === r.slug} onHover={onHover} />
-      ))}
-      {signs.map((r, i) => {
-        // 다가간 동안에는 다른 이름표가 화면을 가리므로 치운다.
-        if (picked || r.slug === hover) return null;
-        const at = REGION_AT[r.slug];
-        return (
-          <Sign
-            key={r.slug}
-            x={px(at[0])}
-            z={pz(at[1])}
-            height={SIGN_H[r.slug] ?? (r.hasAnswers ? 1.4 : 0.7 + (i % 2) * 0.28)}
-            text={r.hasAnswers ? `${r.name} · AI 답변 기록` : r.name}
-            bg={r.hasAnswers ? "#d93a30" : "#1f8a55"}
-          />
-        );
-      })}
-      {cur ? (
-        <Sign key={`cur-${cur.slug}`} x={px(REGION_AT[cur.slug][0])} z={pz(REGION_AT[cur.slug][1])} height={1.1} text={cur.name} bg="#14233f" size={0.4} />
-      ) : null}
-      {sel ? (
-        <Sign key={`sel-${sel.slug}`} x={px(REGION_AT[sel.slug][0])} z={pz(REGION_AT[sel.slug][1])} height={0.75} text={sel.name} bg="#14233f" size={0.2} />
-      ) : null}
+      {city && sel ? (
+        <>
+          <CityModel city={city} />
+          <Sign x={0} z={0} height={2.1} text={`${sel.name} · ${city.label}`} bg="#14233f" size={0.34} />
+        </>
+      ) : (
+        <>
+        {/* 땅: 윗면은 연한 풀빛, 옆면은 흙빛 */}
+        <mesh geometry={land} receiveShadow>
+          <meshStandardMaterial attach="material-0" color="#e3ead6" roughness={0.95} />
+          <meshStandardMaterial attach="material-1" color="#a9b7a4" roughness={0.95} />
+        </mesh>
+        <Lines />
+        <Model regions={shown} />
+        {shown.map((r) => (
+          <Spot key={r.slug} r={r} on={hover === r.slug || picked === r.slug} onHover={onHover} />
+        ))}
+        {signs.map((r, i) => {
+          // 다가간 동안에는 다른 이름표가 화면을 가리므로 치운다.
+          if (picked || r.slug === hover) return null;
+          const at = REGION_AT[r.slug];
+          return (
+            <Sign
+              key={r.slug}
+              x={px(at[0])}
+              z={pz(at[1])}
+              height={SIGN_H[r.slug] ?? (r.hasAnswers ? 1.4 : 0.7 + (i % 2) * 0.28)}
+              text={r.hasAnswers ? `${r.name} · AI 답변 기록` : r.name}
+              bg={r.hasAnswers ? "#d93a30" : "#1f8a55"}
+            />
+          );
+        })}
+        {cur ? (
+          <Sign key={`cur-${cur.slug}`} x={px(REGION_AT[cur.slug][0])} z={pz(REGION_AT[cur.slug][1])} height={1.1} text={cur.name} bg="#14233f" size={0.4} />
+        ) : null}
+        {sel ? (
+          <Sign key={`sel-${sel.slug}`} x={px(REGION_AT[sel.slug][0])} z={pz(REGION_AT[sel.slug][1])} height={0.75} text={sel.name} bg="#14233f" size={0.2} />
+        ) : null}
+        </>
+      )}
     </Canvas>
   );
 }

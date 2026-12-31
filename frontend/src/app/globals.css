@@ -789,3 +789,4 @@ ul.ranked li div.tire-meta { margin-left: 0; }
   .shops-pick.three .shops-map-tag { top: 20px; right: 24px; font-size: 14px; padding: 9px 18px; }
   .shops-pick.three .shops-map-key { left: auto; right: 24px; bottom: 20px; font-size: 13px; }
 }
+.shops-map-key a { color: inherit; pointer-events: auto; }
