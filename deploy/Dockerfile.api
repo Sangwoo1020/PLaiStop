@@ -1,0 +1,12 @@
+# 서버: Mac 에서 만든 deploy/out/app.jar 를 실행만 합니다(서버에서 빌드하지 않음)
+FROM eclipse-temurin:25-jre
+RUN apt-get update && apt-get install -y --no-install-recommends wget && rm -rf /var/lib/apt/lists/*
+WORKDIR /app
+COPY out/app.jar app.jar
+COPY out/data /app/data
+# 다른 서비스와 한 서버(메모리 1GB)를 나눠 씁니다. 작게
+ENV JAVA_OPTS="-Xms48m -Xmx176m -XX:MaxMetaspaceSize=128m -XX:ReservedCodeCacheSize=32m -XX:+UseSerialGC -XX:TieredStopAtLevel=1 -Xss512k"
+ENV STOPSPOT_DATA_KEA=/app/data/kea_tire/tire_grades_20260420.csv
+ENV STOPSPOT_DATA_MAPPING=/app/data/mapping/genrank_tire_to_kea.csv
+EXPOSE 8080
+ENTRYPOINT ["sh", "-c", "exec java $JAVA_OPTS -jar app.jar \"$@\"", "--"]

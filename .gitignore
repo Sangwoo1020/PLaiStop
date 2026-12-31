@@ -15,3 +15,4 @@ backend/.gradle/
 frontend/.next/
 frontend/node_modules/
 *.log
+deploy/out/

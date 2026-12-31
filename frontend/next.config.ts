@@ -2,6 +2,8 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   /* config options here */
+  // 배포는 서버에서 빌드하지 않고 이 묶음(.next/standalone)만 올려 실행한다. deploy/build.sh
+  output: "standalone",
   cacheComponents: true,
   partialPrefetching: true,
   // 공유 그림을 그릴 때 읽는 글꼴 파일을 배포 묶음에 넣는다.
