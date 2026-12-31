@@ -6,5 +6,6 @@ export function GET(request: NextRequest) {
   const q = request.nextUrl.searchParams.get("q") ?? "";
   const size = parseTireSize(q);
   const target = size ? `/size/${sizeSlug(size)}` : `/size?q=${encodeURIComponent(q)}`;
-  return NextResponse.redirect(new URL(target, request.url), 303);
+  // 상대 주소로 보낸다. 프록시 뒤에서는 request.url이 컨테이너 안쪽 주소라, 그걸로 만든 주소로 보내면 열리지 않는다.
+  return new NextResponse(null, { status: 303, headers: { Location: target } });
 }
