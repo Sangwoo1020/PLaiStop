@@ -241,15 +241,17 @@ function Rig({ focus }: { focus: [number, number] | null }) {
     // 세로로 긴 땅이 들어오도록 좁은 화면에서는 물러난다.
     const back = Math.max(1.55, 1.25 / (size.width / size.height));
     const t = state.clock.elapsedTime;
+    // 화면 전체를 쓰는 넓은 창에서는 왼쪽에 목록이 겹치므로, 땅이 오른쪽에 오도록 옆으로 선다.
+    const off = size.width >= 1000 ? 2.3 : 0;
     if (focus) {
       // 고른 지역으로 다가가 그 둘레를 천천히 돈다.
       const fx = px(focus[0]);
       const fz = pz(focus[1]);
-      pos.set(fx + 1.1 + Math.sin(t * 0.3) * 0.5 + pointer.x * 0.4, 3.3 + pointer.y * 0.3, fz + 3.7);
-      aim.set(fx, 0.3, fz);
+      pos.set(fx - off * 0.45 + 1.1 + Math.sin(t * 0.3) * 0.5 + pointer.x * 0.4, 3.3 + pointer.y * 0.3, fz + 3.7);
+      aim.set(fx - off * 0.45, 0.3, fz);
     } else {
-      pos.set(1.8 + pointer.x * 1.2 + Math.sin(t * 0.2) * 0.6, (7.4 + pointer.y * 0.6) * back, 7.6 * back);
-      aim.set(0.1, 0, 1.2);
+      pos.set(1.8 - off + pointer.x * 1.2 + Math.sin(t * 0.2) * 0.6, (7.4 + pointer.y * 0.6) * back, 7.6 * back);
+      aim.set(0.1 - off, 0, 1.2);
     }
     camera.position.lerp(pos, 0.05);
     look.lerp(aim, 0.06);

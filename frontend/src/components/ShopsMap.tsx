@@ -39,6 +39,8 @@ export default function ShopsMap({
   return (
     <div className={three ? "shops-pick three" : "shops-pick"} ref={box}>
       <div className="shops-side">
+        <h1>어디서 교체할까</h1>
+        <p className="lead">지역을 고르면 “그 지역 타이어 교체 잘하는 곳”을 물었을 때 AI가 답한 전문점을 보여 줍니다.</p>
         {sel ? (
           <section className="shops-picked" aria-live="polite">
             <p className="shops-side-kicker">고른 지역</p>
